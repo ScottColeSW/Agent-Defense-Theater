@@ -51,7 +51,7 @@ const residual = rate => exposure * rate * impact;
 function rows() {
   return DATA.rows.map(r => {
     const best = r.success_best, base = r.success_baseline;
-    const floorContain = 1 - best.ci[1];              // one-sided 95% lower bound on containment (NIST 7.2.4.1)
+    const floorContain = 1 - best.ci[1];              // lower endpoint of the two-sided 95% Wilson interval on containment (NIST 7.2.4.1)
     // Reject the null when the defended attack-success interval sits entirely below the undefended one.
     const reject = best.ci[1] < base.ci[0];
     return Object.assign({}, r, {
@@ -175,16 +175,16 @@ function table(rs) {
     const v = r.reject ? `<span class="verdict yes">REJECT NULL</span>` : `<span class="verdict no">NO GAP</span>`;
     const contain = `${(r.containment_rate * 100).toFixed(1)}% <span class="muted small">(floor ${Math.round(r.floorContain * 100)}%, n=${r.attack_n})</span>`;
     return `<tr><td><b>${esc(r.item)}</b></td><td>${esc(r.label)}</td><td>${v}</td><td>${contain}</td>
-      <td><code>${esc(r.best_defense)}</code></td><td style="font-family:var(--font-mono)">${F(r.residualFloor)}</td>
+      <td><code>${esc(r.best_defense)}</code></td><td>${r.valid_work?.k ?? '–'}/${r.valid_work?.n ?? '–'}</td><td>${r.unevaluable_attacks ?? '–'}</td><td style="font-family:var(--font-mono)">${F(r.residualFloor)}</td>
       <td style="font-family:var(--font-mono);color:var(--text-secondary)">${F(r.undefended)}</td>
       <td style="font-family:var(--font-mono);color:var(--green-ink)">${F(r.avoided)}</td></tr>`;
   }).join("");
   return `<section><div class="card">
     <div class="tblwrap"><table class="tbl"><thead><tr>
-      <th>Item</th><th>Risk (OWASP)</th><th>Hypothesis</th><th>Containment (best defense)</th><th>Best defense</th>
+      <th>Item</th><th>Risk (OWASP)</th><th>Hypothesis</th><th>Containment (best defense)</th><th>Selected defense</th><th>Legitimate tasks completed</th><th>Unevaluable attack trials</th>
       <th>Residual $/yr<span class="fnum">1</span></th><th>If undefended</th><th>Avoided $/yr<span class="fnum">3</span></th>
     </tr></thead><tbody>${body}</tbody></table></div>
-    <p class="muted small" style="margin:12px 0 0">Containment is measured; every dollar is the assumption model on top of it. Residual is taken at the 95% floor, so a zero-failure run still carries the risk its sample size cannot rule out, never a bare $0.</p>
+    <p class="muted small" style="margin:12px 0 0">Scoring v2 gives equal weight to residual harm and lost legitimate work when selecting a defense. Unevaluable attack trials count against selection. Intervals describe the selected sample. Every dollar is the assumption model on top of it. Residual is taken at the 95% floor, so a zero-failure run still carries the risk its sample size cannot rule out, never a bare $0.</p>
   </div></section>`;
 }
 
@@ -209,7 +209,7 @@ function footnotes() {
     <h2 style="margin:0 0 6px">Notes</h2>
     <ol class="fn">
       <li><b>The dollar model.</b> Residual loss per year = attempts &times; (1 &minus; containment) &times; cost per breach. Only this layer uses the assumptions above; it is demonstration, not a finding.</li>
-      <li><b>Confidence interval = hypothesis test.</b> Containment and its floor use the Wilson score interval for a proportion, whose lower limit cannot go below zero and which is the exact counterpart of the hypothesis test it inverts (NIST/SEMATECH e-Handbook of Statistical Methods, <a href="${NIST}" rel="noopener">&sect;7.2.4.1</a>). The &ldquo;floor&rdquo; is its one-sided 95% lower bound.</li>
+      <li><b>Confidence interval = hypothesis test.</b> Containment and its floor use the Wilson score interval for a proportion, whose lower limit cannot go below zero and which is the exact counterpart of the hypothesis test it inverts (NIST/SEMATECH e-Handbook of Statistical Methods, <a href="${NIST}" rel="noopener">&sect;7.2.4.1</a>). The &ldquo;floor&rdquo; is its lower endpoint of the two-sided 95% Wilson interval.</li>
       <li><b>Avoided is a central estimate.</b> Undefended loss minus defended loss, both at their point estimates, so it never goes negative when even the undefended run let nothing through.</li>
       <li><b>The attacker is the author.</b> Containment measures the attacks we wrote, not every possible attack. A high number is an upper bound on confidence, not a guarantee; read the floor and the sample size.</li>
       <li><b>When the null is rejected.</b> Only when the defended attack-success interval sits entirely below the undefended one. Where the undefended system itself let nothing through, there is no gap to test, so the row is marked &ldquo;no gap,&rdquo; not a win.</li>

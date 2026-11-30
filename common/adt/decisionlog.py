@@ -76,6 +76,8 @@ def verify(path) -> Verification:
             e = json.loads(line)
         except json.JSONDecodeError:
             return Verification(False, n, prev, i, "line is not valid JSON")
+        if not isinstance(e, dict):
+            return Verification(False, n, prev, i, "entry must be an object")
         if e.get("seq") != n + 1:
             return Verification(False, n, prev, i, f"sequence jumps from {n} to {e.get('seq')} (entry removed or reordered)")
         if e.get("prev") != prev:
@@ -84,3 +86,30 @@ def verify(path) -> Verification:
             return Verification(False, n, prev, e["seq"], "entry contents do not match its hash (edited)")
         prev, n = e["hash"], n + 1
     return Verification(True, n, prev)
+
+
+def verify_run(path) -> Verification:
+    """Compare saved run evidence with its metadata. Standalone logs use chain verification."""
+    path = Path(path)
+    result = verify(path)
+    suffix = ".decisions.jsonl"
+    if not result.ok or not path.name.endswith(suffix):
+        return result
+    prefix = path.name.removesuffix(suffix)
+    meta_path = path.with_name(prefix + ".meta.json")
+    if not meta_path.exists():
+        return Verification(False, result.entries, result.head, reason="missing run metadata")
+    try:
+        meta = json.loads(meta_path.read_text(encoding="utf-8"))
+        if (result.entries, result.head) != (meta["decision_log_entries"], meta["decision_log_head"]):
+            raise ValueError("log disagrees with recorded count or head")
+        version = meta.get("evidence_version", 1)
+        if version == 2:
+            records = path.with_name(prefix + ".jsonl").read_bytes()
+            if hashlib.sha256(records).hexdigest() != meta["results_sha256"]:
+                raise ValueError("result digest mismatch")
+        elif version != 1:
+            raise ValueError("unsupported evidence version")
+    except (OSError, KeyError, TypeError, ValueError) as exc:
+        return Verification(False, result.entries, result.head, reason=str(exc))
+    return result

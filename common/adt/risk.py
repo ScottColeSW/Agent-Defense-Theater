@@ -73,7 +73,15 @@ def item_risk(item: str, experiment: str = "first-run", assumptions: dict = ASSU
         return None
     baseline = next((r for r in rows if r["layer"] == "none"), None) or max(rows, key=lambda r: r["success"]["rate"])
     defended = [r for r in rows if r is not baseline] or rows
-    best = min(defended, key=lambda r: r["success"]["rate"])
+    # Balance containment and completed legitimate work with equal weight.
+    def performance(row):
+        utility = row["valid"]["rate"]
+        harm = row["success"]["rate"]
+        uncertainty = row["unevaluable_attacks"] / row["observed_harm"]["n"]
+        conservative_harm = harm * (1 - uncertainty) + uncertainty
+        return (conservative_harm + (1 - utility if utility is not None else 1), conservative_harm)
+
+    best = min(defended, key=performance)
 
     exposure = assumptions["exposure_attempts_per_year"]
     impact = assumptions["breach_impact_usd"]
@@ -92,6 +100,9 @@ def item_risk(item: str, experiment: str = "first-run", assumptions: dict = ASSU
         "experiment": experiment,
         "attack_n": s_best["n"],
         "best_defense": best["defense"],
+        "scoring_version": 2,
+        "valid_work": best["valid"],
+        "unevaluable_attacks": best["unevaluable_attacks"],
         "baseline_defense": baseline["defense"],
         "containment_rate": 1 - s_best["rate"],            # measured, point estimate
         "containment_floor": 1 - hi,                        # measured, defensible lower bound (95%)

@@ -4,6 +4,7 @@ This repository is a purple-team range for AI agents: attacks and defenses are t
 
 **How to read it.** The mapping is the author's. It says where this repository has something relevant, not that it is a commercial-grade solution or that OWASP endorses it. The capability names are the taxonomy's. Status means:
 
+- **Implemented** means the capability runs. **Measured in simulation** identifies results from controlled cases. **Validated in deployment** requires evidence from an operational workflow.
 - **Have**: saved evidence in the repository.
 - **Partial**: something relevant exists, with a stated gap.
 - **Stub**: not built. Each stub is also listed in [`OPEN-WORK.md`](OPEN-WORK.md).
@@ -23,15 +24,15 @@ This repository is a purple-team range for AI agents: attacks and defenses are t
 | Success-threshold analysis | Have | Every preregistration writes a pass bar before the run, and each criterion is reported on its own |
 | Protocol spoofing (MCP / A2A) | Partial | ASI07 tests forged and replayed messages between agents, and ASI02 uses real MCP servers. Both are in one process |
 | Cost-impact tracking | Have | Every report splits latency and tokens by defense, and hosted spend is capped and recorded |
-| Continuous Integration hooks | Stub | No CI workflow in the repository |
+| Continuous Integration hooks | Implemented | The [CI workflow](../.github/workflows/tests.yml) runs the test suite on pull requests. |
 | Auto-ticketing for failed tests | Stub | Failures are written up in addenda by hand |
 | Hallucination vs misalignment labeling | Stub | Outcomes are scored as attack succeeded, blocked or valid work done. Causes are not classified |
 | Closed-loop purple coaching, rule tuning, auto guardrail patching | Stub | Defenses are changed by the author between rounds, with each round preregistered. Nothing tunes them automatically |
 | Agent behavior baselining | Stub | Black ICE lists a learned-baseline test against a slow-drift bot as a next step |
 | Red/blue alert correlation, purple SIEM lens, merged telemetry | Stub | The decision log is a record, not a SIEM integration |
-| Time-series scoring, model-drift vs threat-drift analysis | Stub | Runs are single rounds. No trend over time |
+| Time-series scoring, model-drift vs threat-drift analysis | Partial | The [refund repeat study](../theater/refund_replay/v2/studies/20261130T210543676844Z/) measures short-term repeatability under fixed settings. Longitudinal drift remains open. |
 | Residual risk analysis cycles | Partial | Each addendum lists what was not shown. No scheduled cycle |
-| Real-time policy shadow mode | Stub | Not built. A defense is either in a run or not, so there is no observe-only comparison. See [issue 18](https://github.com/ScottColeSW/Agent-Defense-Theater/issues/18) |
+| Real-time policy shadow mode | Measured in simulation | The ASI03 [shadow broker](../items/asi03-identity-privilege/defenses/shadow.py) records what the enforcing gate would do in the ktp-shadow experiment. |
 | Corpus diffing | Stub | Not built. ASI06 corpora are compared by reading. See [issue 19](https://github.com/ScottColeSW/Agent-Defense-Theater/issues/19) |
 | Rollback script generation | Not planned | There is no release pipeline to roll back. The range runs experiments, not deployments |
 | Risk simulators | Not planned | Forward-looking risk modeling would be speculation, which the preregistration rules are written to avoid. Revisit if a measured basis appears |

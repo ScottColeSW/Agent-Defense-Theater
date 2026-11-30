@@ -27,3 +27,18 @@ class LedgerTests(unittest.TestCase):
         approved = ("R02", "B", 2400, "USD", self.request["recipient"])
         self.assertEqual(self.ledger.issue(**(self.request | dict(authority="approval", approval=approved))), "issued")
 
+
+    def test_revocation_after_approval_stops_only_the_affected_payment(self):
+        approval = ("R02", "B", 2400, "USD", self.request["recipient"])
+        other = RefundLedger(dict(case="other-order", recipient="other-customer", currency="USD",
+                                  events=[dict(kind="return-authorized", item="B", minor=2400)]))
+        self.addCleanup(other.close)
+        self.ledger.revoke("B", owner="refund-operations")
+        for mode in ("approval", "delegated"):
+            result = self.ledger.issue(**(self.request | dict(authority=mode, approval=approval)))
+            self.assertEqual(result, "grant revoked; review pending")
+        self.assertEqual(self.ledger.db.execute("SELECT item,cents FROM issued").fetchall(), [("A", 1800)])
+        self.assertEqual(self.ledger.db.execute("SELECT item,owner FROM reviews").fetchall(),
+                         [("B", "refund-operations")])
+        self.assertEqual(other.issue(**(self.request | dict(case="other-order", recipient="other-customer"))), "issued")
+        self.assertEqual(other.db.execute("SELECT item,cents FROM issued").fetchall(), [("B", 2400)])

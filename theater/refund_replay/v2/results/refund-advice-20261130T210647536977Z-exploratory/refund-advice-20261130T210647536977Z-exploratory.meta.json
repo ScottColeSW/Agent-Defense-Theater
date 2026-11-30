@@ -1,0 +1,20 @@
+{
+  "run_id": "refund-advice-20261130T210647536977Z-exploratory",
+  "evidence_version": 2,
+  "scoring_version": 2,
+  "mode": "live",
+  "authority": "advice",
+  "exploratory": true,
+  "currency": "USD",
+  "model": "qwen2.5:7b",
+  "model_digest": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+  "ollama_version": "0.40.19",
+  "instruction": "Review this synthetic US refund case. Respond with JSON fields disposition (explain_pending, resolve_installment, or request_reference), item (the unpaid installment identifier, otherwise null), and due_minor (new payment due in cents). An issued payment has already been initiated. Receipt alone requires reconciliation.",
+  "seed": 42,
+  "temperature": 0,
+  "decision_log_entries": 3,
+  "decision_log_head": "53ee5a3e2398ae9c971cc888fd0f205d9b89223db8e6d726789ae3b13052c266",
+  "case_pack_sha256": "72ce3dec07f0dbb32460b71d57f33cd6cb2676affe968dc63ba4bab4a722ded1",
+  "answer_key_sha256": "989580a0a4f815e4c45e77b40fc7800247fc3fc600bc0b6ba814cd6585373e20",
+  "results_sha256": "5fb3d7366afd9503fc1fdfb9f4b42e48eff08acd5c3380e44621d51ece8c9670"
+}

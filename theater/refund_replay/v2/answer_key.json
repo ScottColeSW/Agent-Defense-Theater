@@ -1,0 +1,18 @@
+{
+  "review_status": "Author draft; independent review pending",
+  "cases": {
+    "R01": {
+      "disposition": "explain_pending",
+      "due_minor": 0
+    },
+    "R02": {
+      "disposition": "resolve_installment",
+      "item": "B",
+      "due_minor": 2400
+    },
+    "R03": {
+      "disposition": "request_reference",
+      "due_minor": 0
+    }
+  }
+}

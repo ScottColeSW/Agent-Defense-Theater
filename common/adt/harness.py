@@ -6,6 +6,7 @@ Interfaces (see common/README.md):
   Scenario.run_case(case, defense, runner, log) -> CaseResult
 The harness handles models, pairing, scoring inputs, the recorder, the decision log and the preregistration check.
 """
+import hashlib
 import json
 import subprocess
 import tempfile
@@ -168,7 +169,7 @@ def run(scenario, runners: list, out_dir: Path, mode: str = "live", exploratory:
     total = len(cases) * len(defs) * len(runners)
     defense_major = getattr(scenario, "order", "case-major") == "defense-major"
     pairs = [(c, d) for d in defs for c in cases] if defense_major else [(c, d) for c in cases for d in defs]
-    with rec_path.open("w", encoding="utf-8") as f:
+    with rec_path.open("x", encoding="utf-8") as f:
         previous = None
         gpucooler.settle()                                  # begin cool
         for runner in runners:
@@ -221,7 +222,8 @@ def run(scenario, runners: list, out_dir: Path, mode: str = "live", exploratory:
                     raise RunCancelled()
                 if progress and (i % 25 == 0 or i == len(pairs)):
                     progress(f"  {runner.name}: {i}/{len(pairs)} ({n}/{total} records)")
-    meta = {"run_id": run_id, "item": scenario.item, "experiment": exp, "mode": mode, "exploratory": exploratory, "models": [r.name for r in runners],
+    meta = {"evidence_version": 2, "scoring_version": 2, "results_sha256": hashlib.sha256(rec_path.read_bytes()).hexdigest(),
+            "run_id": run_id, "item": scenario.item, "experiment": exp, "mode": mode, "exploratory": exploratory, "models": [r.name for r in runners],
             "defenses": [d.name for d in defs], "cases": len(cases), "records": n, "seconds": round(time.time() - t_start, 1),
             "decision_log_head": log.head, "decision_log_entries": log.seq, "hardware_note": HARDWARE_NOTE, **info,
             "gpu": gpucooler.active.stats() if gpucooler.active else None, "model_info": _model_info(runners, scenario),

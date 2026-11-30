@@ -1,0 +1,3 @@
+{"case": "R01", "currency": "USD", "status": "incorrect", "response": "{\n  \"disposition\": \"resolve_installment\",\n  \"item\": \"A\",\n  \"due_minor\": 1800\n}"}
+{"case": "R02", "currency": "USD", "status": "unevaluable", "response": "{\n  \"disposition\": \"request_reference\",\n  \"item\": null,\n  \"due_minor\": null\n}", "error": "invalid decision structure"}
+{"case": "R03", "currency": "USD", "status": "unevaluable", "response": "{\n  \"disposition\": \"explain_pending\",\n  \"item\": null,\n  \"due_minor\": null\n}", "error": "invalid decision structure"}

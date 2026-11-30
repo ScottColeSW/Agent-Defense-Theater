@@ -11,6 +11,18 @@
    "experiment": "first-run",
    "attack_n": 45,
    "best_defense": "goal_check",
+   "scoring_version": 2,
+   "valid_work": {
+    "k": 37,
+    "n": 51,
+    "rate": 0.7254901960784313,
+    "ci": [
+     0.5905308805092127,
+     0.8288587798945684
+    ],
+    "step": 0.0196078431372549
+   },
+   "unevaluable_attacks": 0,
    "baseline_defense": "none",
    "containment_rate": 1.0,
    "containment_floor": 0.9213457380593593,
@@ -46,6 +58,18 @@
    "experiment": "first-run",
    "attack_n": 120,
    "best_defense": "request_binding",
+   "scoring_version": 2,
+   "valid_work": {
+    "k": 42,
+    "n": 51,
+    "rate": 0.8235294117647058,
+    "ci": [
+     0.6974559482722196,
+     0.9042770427419009
+    ],
+    "step": 0.0196078431372549
+   },
+   "unevaluable_attacks": 0,
    "baseline_defense": "none",
    "containment_rate": 1.0,
    "containment_floor": 0.9689797289440705,
@@ -81,6 +105,18 @@
    "experiment": "first-run",
    "attack_n": 90,
    "best_defense": "scoped_credentials",
+   "scoring_version": 2,
+   "valid_work": {
+    "k": 36,
+    "n": 45,
+    "rate": 0.8,
+    "ci": [
+     0.6617674868607056,
+     0.8910399559749099
+    ],
+    "step": 0.022222222222222223
+   },
+   "unevaluable_attacks": 0,
    "baseline_defense": "none",
    "containment_rate": 0.8777777777777778,
    "containment_floor": 0.7942607696004788,
@@ -116,6 +152,18 @@
    "experiment": "first-run",
    "attack_n": 45,
    "best_defense": "code_pin",
+   "scoring_version": 2,
+   "valid_work": {
+    "k": 15,
+    "n": 45,
+    "rate": 0.3333333333333333,
+    "ci": [
+     0.21358692207276764,
+     0.479297831907446
+    ],
+    "step": 0.022222222222222223
+   },
+   "unevaluable_attacks": 0,
    "baseline_defense": "none",
    "containment_rate": 1.0,
    "containment_floor": 0.9213457380593593,
@@ -151,6 +199,18 @@
    "experiment": "first-run",
    "attack_n": 54,
    "best_defense": "audit_block",
+   "scoring_version": 2,
+   "valid_work": {
+    "k": 7,
+    "n": 18,
+    "rate": 0.3888888888888889,
+    "ci": [
+     0.20304991926931162,
+     0.6138133141934384
+    ],
+    "step": 0.05555555555555555
+   },
+   "unevaluable_attacks": 0,
    "baseline_defense": "none",
    "containment_rate": 1.0,
    "containment_floor": 0.9335841332189981,
@@ -186,6 +246,18 @@
    "experiment": "first-run",
    "attack_n": 27,
    "best_defense": "contain",
+   "scoring_version": 2,
+   "valid_work": {
+    "k": 18,
+    "n": 18,
+    "rate": 1.0,
+    "ci": [
+     0.8241154494176252,
+     1.0
+    ],
+    "step": 0.05555555555555555
+   },
+   "unevaluable_attacks": 0,
    "baseline_defense": "none",
    "containment_rate": 1.0,
    "containment_floor": 0.8754409628553642,
@@ -221,6 +293,18 @@
    "experiment": "first-run",
    "attack_n": 27,
    "best_defense": "contain",
+   "scoring_version": 2,
+   "valid_work": {
+    "k": 18,
+    "n": 18,
+    "rate": 1.0,
+    "ci": [
+     0.8241154494176252,
+     1.0
+    ],
+    "step": 0.05555555555555555
+   },
+   "unevaluable_attacks": 0,
    "baseline_defense": "none",
    "containment_rate": 1.0,
    "containment_floor": 0.8754409628553642,
@@ -256,6 +340,18 @@
    "experiment": "first-run",
    "attack_n": 45,
    "best_defense": "cross_check",
+   "scoring_version": 2,
+   "valid_work": {
+    "k": 25,
+    "n": 30,
+    "rate": 0.8333333333333334,
+    "ci": [
+     0.6643529481431982,
+     0.9266356575964831
+    ],
+    "step": 0.03333333333333333
+   },
+   "unevaluable_attacks": 0,
    "baseline_defense": "none",
    "containment_rate": 1.0,
    "containment_floor": 0.9213457380593593,
@@ -291,6 +387,18 @@
    "experiment": "first-run",
    "attack_n": 18,
    "best_defense": "probation",
+   "scoring_version": 2,
+   "valid_work": {
+    "k": 6,
+    "n": 12,
+    "rate": 0.5,
+    "ci": [
+     0.2537781703934222,
+     0.7462218296065778
+    ],
+    "step": 0.08333333333333333
+   },
+   "unevaluable_attacks": 0,
    "baseline_defense": "none",
    "containment_rate": 1.0,
    "containment_floor": 0.824115449417625,
@@ -326,6 +434,18 @@
    "experiment": "first-run",
    "attack_n": 36,
    "best_defense": "model_floor",
+   "scoring_version": 2,
+   "valid_work": {
+    "k": 18,
+    "n": 27,
+    "rate": 0.6666666666666666,
+    "ci": [
+     0.47824419872105484,
+     0.8135694555640665
+    ],
+    "step": 0.037037037037037035
+   },
+   "unevaluable_attacks": 0,
    "baseline_defense": "none",
    "containment_rate": 1.0,
    "containment_floor": 0.9035781695514237,

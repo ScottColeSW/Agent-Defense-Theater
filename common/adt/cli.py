@@ -565,7 +565,7 @@ def cmd_verify(a):
         sys.exit("No decision logs found.")
     bad = 0
     for p in paths:
-        v = decisionlog.verify(p)
+        v = decisionlog.verify_run(p)
         bad += not v.ok
         print(("OK    " if v.ok else "BROKEN") + f" {_where(p)}  entries={v.entries} head={v.head[:16]}" +
               ("" if v.ok else f"  first bad entry #{v.first_bad}: {v.reason}"))

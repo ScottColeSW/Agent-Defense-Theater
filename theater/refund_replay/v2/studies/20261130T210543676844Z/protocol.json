@@ -1,0 +1,12 @@
+{
+  "rounds": 10,
+  "case_order": [
+    "R01",
+    "R02",
+    "R03"
+  ],
+  "context": "fresh per call",
+  "pace": "sequential, one second after each verified round",
+  "comparison": "per-case disposition/item/amount across successive rounds",
+  "runner_sha256": "bb92b89b1c761fb182ac35850cc3d92965c8b28fa43f49265fbe256cdb06a09a"
+}

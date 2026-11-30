@@ -72,7 +72,7 @@ def build_report(run_id: str, records: bool = True):
     live = [r for r in recs if r.get("mode") == "live"]
     scored = live if kind != "scripted" else recs
     log_path = path.with_name(path.name.replace(".jsonl", ".decisions.jsonl"))
-    ver = decisionlog.verify(log_path) if log_path.exists() else None
+    ver = decisionlog.verify_run(log_path) if log_path.exists() else None
     log = [json.loads(l) for l in log_path.read_text(encoding="utf-8").splitlines() if l.strip()] if log_path.exists() else []
     reviews = [{"defense": e["saw"].get("defense"), "case": e["saw"].get("case"), "verdict": e["verdict"], "reason": e["reason"], "card": e["saw"].get("card", "")}
                for e in log if e["actor"].startswith("approver:")]

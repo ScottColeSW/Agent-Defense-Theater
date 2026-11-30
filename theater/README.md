@@ -38,3 +38,9 @@ The ledger tests cover duplicate suppression, legitimate second installments and
 - ASI09 uses the oversight speeds as the review policy.
 - ASI10 uses the classification as the rogue-agent detector.
 - ASI08 uses demotion as a circuit breaker.
+
+## Delegated authority in the refund workflow
+
+Agent identity identifies the actor. Delegated authority describes which case, installment, recipient and amount that actor may handle. Runtime authorization checks the current grant when money is issued. Control effectiveness includes prevented harm and completed legitimate work.
+
+The offline ledger regression withdraws a grant after approval and before simulated issuance. The old approval and a delegated retry leave the affected ledger unchanged and create one review entry for the named owner. Another customer's eligible refund still posts. Human acknowledgment, resolution, identity-provider integration and production validation remain open. Run `python -B -m unittest discover -s theater/refund_replay -v` to check payment effects and review routing.

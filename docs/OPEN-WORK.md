@@ -33,7 +33,7 @@ To take one: say so in an issue, copy [`PREREGISTRATION-TEMPLATE.md`](PREREGISTR
 
 ## Purple team tooling stubs
 
-From the capability map in [`PURPLE-TEAM-MAP.md`](PURPLE-TEAM-MAP.md). Each is a stub.
+From the capability map in [`PURPLE-TEAM-MAP.md`](PURPLE-TEAM-MAP.md). Completed entries identify implemented or measured capabilities.
 
 | Stub | Starting point |
 | --- | --- |

@@ -39,6 +39,10 @@ Still open, outside this scope: `bi01/model-attacker-r4` has no cases, and ten o
 
 Scripted replies are written by a person to illustrate a mechanism. This is a regression check on the defense code, never a result about a model.
 
+## Seeded faults
+
+The suite also measures itself. [MUTATION.md](refund_replay/MUTATION.md) breaks the refund ledger in 36 small ways and checks whether its tests notice: 26 of 36 (72%) on the first run, 36 of 36 after eight tests were added for the ten survivors. The first figure is the honest one, because the tests were written after seeing the survivors and the breaks were chosen by the code's author.
+
 ## Phases
 
 1. Define the unit and scorecard (this document and `knowncatalog.py`).

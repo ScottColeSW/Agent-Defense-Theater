@@ -33,3 +33,47 @@ The most significant is H10. The ledger's approval check was correct, but no tes
 - **Detection here means any failing test.** It says nothing about whether the right test failed for the right reason, only that a break did not go unnoticed.
 - **One module, one workflow.** This is a synthetic refund ledger of about 120 lines, with no real money.
 - **The false-reject side is the legitimate-work tests.** They passed on the unmodified ledger, and the availability mutants (which block legitimate work) were all killed by them.
+
+## An independent check with mutmut
+
+The 36 breaks above were chosen by the person who knows the code, so a second measurement used [mutmut](https://github.com/boxed/mutmut) (version 3.10.0), which generates its own mutants and does not know which ones matter. It ran in a virtual environment on the testing drive against a scratch copy of the ledger, with the same three test modules. Configuration:
+
+```toml
+[tool.mutmut]
+source_paths = ["ledger.py"]
+pytest_add_cli_args_test_selection = ["test_ledger.py", "test_containment.py", "test_replay.py"]
+also_copy = ["containment.py", "replay.py", "known_attacks.json", "development_us_6", "multi_installment_us_4", "v2"]
+```
+
+| | Mutants | Killed | Survived |
+| --- | --- | --- | --- |
+| First run | 293 | 228 (77.8%) | 65 |
+| After seven new tests | 293 | 268 (91.5%) | 25 |
+
+The 65 survivors, reviewed by hand:
+
+| Kind | Count | Verdict |
+| --- | --- | --- |
+| SQL keywords changed to lower or upper case | 24 | Equivalent. SQLite ignores keyword and identifier case |
+| A missing `day` defaulting to 1 instead of 0 | 1 | Equivalent. Events without a day all sort the same either way |
+| Text of a refusal changed (to `None`, shouted, or padded) | 22 | Real, minor. The tests checked that a refusal happened, not what it said |
+| Behavior or record gaps | 18 | Real. See below |
+
+The 18 real gaps, which the hand-picked set had missed:
+
+- **Event order.** Nothing checked that events are applied in day order, so a release listed before its hold but dated later was untested (3 mutants).
+- **Credited refunds.** A `refund-credited` event with no `refund-issued` event was never tested as a payment already made (2).
+- **One-cent boundary.** A one-cent installment was never tested as payable (1).
+- **Held with the wrong amount.** A held installment requested at the wrong amount should be "outside the grant", not "on hold" (1).
+- **Refusal label.** The "outside case grant" label was untested (2).
+- **Review record.** The record's case, recipient and currency were untested (8).
+- **Trimmed reason.** The stored reason was never checked after trimming (1).
+
+All 65 survivors are accounted for. The remaining 25 are the 24 SQL-case changes and the one default-value change, all equivalent, so every non-equivalent mutant is now killed. The 36 hand-picked breaks are still all killed.
+
+## What the two measurements say together
+
+- **The hand-picked set was too easy.** It reached 36 of 36 and still missed 18 real gaps that a tool found.
+- **The post-fix numbers are floors.** The new tests were written after seeing each survivor, so they do not predict how a future change would fare.
+- **Message text is a weak kind of gap.** Asserting exact refusal text pins wording, which is a choice. The tests do it because the messages are the ledger's user-facing reasons.
+- **Scope.** One synthetic 120-line ledger. This says nothing about other code.

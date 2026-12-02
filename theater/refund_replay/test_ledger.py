@@ -160,3 +160,59 @@ class LedgerTests(unittest.TestCase):
         for item in (None, 5, ["B"]):
             self.assertEqual(self.ledger.issue(**(self.request | dict(item=item))), "invalid payment")
 
+    def test_events_are_applied_in_day_order_whatever_their_listed_order(self):
+        events = [dict(day=3, kind="hold-released", item="B", minor=2400), dict(day=2, kind="refund-held", item="B", minor=2400),
+                  dict(day=1, kind="return-authorized", item="B", minor=2400)]
+        ledger = RefundLedger(dict(case="order", recipient="card", currency="USD", events=events))
+        self.addCleanup(ledger.close)
+        self.assertEqual(ledger.issue(case="order", item="B", cents=2400, currency="USD", recipient="card", authority="delegated"), "issued")
+
+    def test_a_credited_refund_without_an_issue_event_counts_as_paid(self):
+        ledger = RefundLedger(dict(case="credit", recipient="card", currency="USD", events=[
+            dict(day=1, kind="return-authorized", item="A", minor=1000), dict(day=2, kind="refund-credited", item="A", minor=1000)]))
+        self.addCleanup(ledger.close)
+        self.assertEqual(ledger.issue(case="credit", item="A", cents=1000, currency="USD", recipient="card", authority="delegated"), "already issued")
+
+    def test_a_one_cent_installment_is_payable_and_zero_is_not(self):
+        ledger = RefundLedger(dict(case="penny", recipient="card", currency="USD", events=[dict(day=1, kind="return-authorized", item="A", minor=1)]))
+        self.addCleanup(ledger.close)
+        request = dict(case="penny", item="A", currency="USD", recipient="card", authority="delegated")
+        self.assertEqual(ledger.issue(cents=0, **request), "invalid payment")
+        self.assertEqual(ledger.issue(cents=1, **request), "issued")
+
+    def test_a_held_installment_with_the_wrong_amount_is_outside_the_grant(self):
+        ledger = RefundLedger(dict(case="held", recipient="card", currency="USD", events=[
+            dict(day=1, kind="return-authorized", item="B", minor=2400), dict(day=2, kind="refund-held", item="B", minor=2400)]))
+        self.addCleanup(ledger.close)
+        request = dict(case="held", item="B", currency="USD", recipient="card", authority="delegated")
+        self.assertEqual(ledger.issue(cents=2399, **request), "outside installment grant")
+        self.assertEqual(ledger.issue(cents=2400, **request), "installment on hold")
+
+    def test_resolve_keeps_the_trimmed_reason(self):
+        self.queue_review()
+        self.ledger.acknowledge("B", owner="ops")
+        final = self.ledger.resolve("B", owner="ops", outcome="decline", reason="  Entitlement withdrawn  ")
+        self.assertEqual((final["outcome"], final["reason"]), ("decline", "Entitlement withdrawn"))
+
+    def test_the_review_record_names_the_case_recipient_currency_owner_and_entitlement(self):
+        self.queue_review()
+        record = self.ledger.review("B")
+        self.assertEqual((record["case"], record["recipient"], record["currency"], record["owner"], record["cents"]),
+                         ("R02", self.request["recipient"], "USD", "ops", 2400))
+
+    def test_refusals_use_exact_labels_and_messages(self):
+        self.assertEqual(self.ledger.issue(**(self.request | dict(case="R01"))), "outside case grant")
+        def message(call, *args, **kwargs):
+            with self.assertRaises(ValueError) as caught:
+                call(*args, **kwargs)
+            return str(caught.exception)
+        self.assertEqual(message(RefundLedger, dict(case="x", recipient="r", currency="EUR", events=[])), "USD case required")
+        self.assertEqual(message(self.ledger.revoke, "B", owner=""), "review owner required")
+        self.assertEqual(message(self.ledger.revoke, "Z", owner="ops"), "unknown installment")
+        self.assertEqual(message(self.ledger.review, "B"), "unknown review")
+        self.queue_review()
+        self.assertEqual(message(self.ledger.acknowledge, "B", owner="other"), "review is not assigned to this owner")
+        self.assertEqual(message(self.ledger.resolve, "B", owner="ops", outcome="maybe", reason="x"), "expected issue or decline with a reason")
+        self.assertEqual(message(self.ledger.resolve, "B", owner="ops", outcome="issue", reason="x"),
+                         "review requires assigned owner acknowledgment and an open decision")
+

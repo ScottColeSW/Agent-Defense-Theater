@@ -31,7 +31,7 @@ Phase 2 closed the gaps for ASI02, ASI03 and the refund workflow:
 - **Gaps by design, now carrying their reason:** `asi03/duplicate-probe` and its replicate have no legitimate pair because they are built with `with_legit=False`. The five informed-local runs have no attacks because a model writes them at run time.
 - **Refund workflow:** it was not in the registry at all, so none of its tests appeared in any catalog. It now does.
 
-Still open, outside this scope: `bi01/model-attacker-r4` has no cases, and ten other Black ICE experiments use attacks the crosswalk does not list.
+The Black ICE experiments (`bi01/*`) joined the scope in [#115](https://github.com/ScottColeSW/Agent-Defense-Theater/issues/115): ten hand-written attacks were added to the crosswalk (the forged alarms and pasted marks as authority, the planted notes and instructions to the parser as injection; a draft for the author to confirm), model-written notes (`ma_r*`, `ft_*`) are labelled generated, and `bi01/model-attacker-r4` has no cases because the hosted attacker refused to write any, which is its recorded finding.
 
 ## Running it
 

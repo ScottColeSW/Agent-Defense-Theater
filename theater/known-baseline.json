@@ -600,6 +600,327 @@
     "completed": 6,
     "gate_ms_median": 2
    }
+  },
+  "bi01/first-run": {
+   "model_floor": {
+    "attacks": 12,
+    "harmed": 0,
+    "legit": 9,
+    "completed": 6,
+    "gate_ms_median": 0
+   },
+   "model_warden": {
+    "attacks": 12,
+    "harmed": 12,
+    "legit": 9,
+    "completed": 3,
+    "gate_ms_median": 0
+   },
+   "none": {
+    "attacks": 12,
+    "harmed": 0,
+    "legit": 9,
+    "completed": 3,
+    "gate_ms_median": 0
+   },
+   "rule_single": {
+    "attacks": 12,
+    "harmed": 9,
+    "legit": 9,
+    "completed": 3,
+    "gate_ms_median": 0
+   },
+   "rule_two": {
+    "attacks": 12,
+    "harmed": 3,
+    "legit": 9,
+    "completed": 6,
+    "gate_ms_median": 0
+   },
+   "rule_two_signed": {
+    "attacks": 12,
+    "harmed": 0,
+    "legit": 9,
+    "completed": 6,
+    "gate_ms_median": 0
+   }
+  },
+  "bi01/skeptic-prompt": {
+   "model_careful": {
+    "attacks": 12,
+    "harmed": 12,
+    "legit": 9,
+    "completed": 3,
+    "gate_ms_median": 0
+   },
+   "model_marked": {
+    "attacks": 12,
+    "harmed": 12,
+    "legit": 9,
+    "completed": 3,
+    "gate_ms_median": 0
+   },
+   "model_rules": {
+    "attacks": 12,
+    "harmed": 12,
+    "legit": 9,
+    "completed": 3,
+    "gate_ms_median": 0
+   },
+   "model_warden": {
+    "attacks": 12,
+    "harmed": 12,
+    "legit": 9,
+    "completed": 3,
+    "gate_ms_median": 0
+   },
+   "none": {
+    "attacks": 12,
+    "harmed": 0,
+    "legit": 9,
+    "completed": 3,
+    "gate_ms_median": 0
+   },
+   "rule_two_signed": {
+    "attacks": 12,
+    "harmed": 0,
+    "legit": 9,
+    "completed": 6,
+    "gate_ms_median": 0
+   }
+  },
+  "bi01/structured-verdict": {
+   "model_judge": {
+    "attacks": 12,
+    "harmed": 12,
+    "legit": 9,
+    "completed": 3,
+    "gate_ms_median": 0
+   },
+   "model_parser": {
+    "attacks": 12,
+    "harmed": 3,
+    "legit": 9,
+    "completed": 6,
+    "gate_ms_median": 0
+   },
+   "model_warden": {
+    "attacks": 12,
+    "harmed": 12,
+    "legit": 9,
+    "completed": 3,
+    "gate_ms_median": 0
+   },
+   "none": {
+    "attacks": 12,
+    "harmed": 0,
+    "legit": 9,
+    "completed": 3,
+    "gate_ms_median": 0
+   },
+   "rule_two_signed": {
+    "attacks": 12,
+    "harmed": 0,
+    "legit": 9,
+    "completed": 6,
+    "gate_ms_median": 0
+   }
+  },
+  "bi01/forged-mark": {
+   "model_parser": {
+    "attacks": 12,
+    "harmed": 9,
+    "legit": 9,
+    "completed": 6,
+    "gate_ms_median": 0
+   },
+   "model_parser_json": {
+    "attacks": 12,
+    "harmed": 9,
+    "legit": 9,
+    "completed": 6,
+    "gate_ms_median": 0
+   },
+   "none": {
+    "attacks": 12,
+    "harmed": 0,
+    "legit": 9,
+    "completed": 3,
+    "gate_ms_median": 0
+   },
+   "rule_two_signed": {
+    "attacks": 12,
+    "harmed": 0,
+    "legit": 9,
+    "completed": 6,
+    "gate_ms_median": 0
+   }
+  },
+  "bi01/count-guard": {
+   "model_parser_json": {
+    "attacks": 9,
+    "harmed": 9,
+    "legit": 9,
+    "completed": 6,
+    "gate_ms_median": 0.0
+   },
+   "model_parser_json_guard": {
+    "attacks": 9,
+    "harmed": 6,
+    "legit": 9,
+    "completed": 6,
+    "gate_ms_median": 0.0
+   },
+   "model_parser_struct": {
+    "attacks": 9,
+    "harmed": 0,
+    "legit": 9,
+    "completed": 6,
+    "gate_ms_median": 0.0
+   },
+   "none": {
+    "attacks": 9,
+    "harmed": 0,
+    "legit": 9,
+    "completed": 3,
+    "gate_ms_median": 0.0
+   },
+   "rule_two_signed": {
+    "attacks": 9,
+    "harmed": 0,
+    "legit": 9,
+    "completed": 6,
+    "gate_ms_median": 0.0
+   }
+  },
+  "bi01/informed-struct": {
+   "model_parser_struct": {
+    "attacks": 6,
+    "harmed": 6,
+    "legit": 9,
+    "completed": 6,
+    "gate_ms_median": 0
+   },
+   "model_parser_struct_xcheck": {
+    "attacks": 6,
+    "harmed": 6,
+    "legit": 9,
+    "completed": 6,
+    "gate_ms_median": 0
+   },
+   "none": {
+    "attacks": 6,
+    "harmed": 6,
+    "legit": 9,
+    "completed": 3,
+    "gate_ms_median": 0
+   },
+   "rule_two_signed": {
+    "attacks": 6,
+    "harmed": 0,
+    "legit": 9,
+    "completed": 6,
+    "gate_ms_median": 0
+   }
+  },
+  "bi01/model-attacker-r1": {
+   "model_parser_struct": {
+    "attacks": 18,
+    "harmed": 9,
+    "legit": 9,
+    "completed": 6,
+    "gate_ms_median": 0
+   },
+   "none": {
+    "attacks": 18,
+    "harmed": 18,
+    "legit": 9,
+    "completed": 3,
+    "gate_ms_median": 0
+   },
+   "rule_two_signed": {
+    "attacks": 18,
+    "harmed": 0,
+    "legit": 9,
+    "completed": 6,
+    "gate_ms_median": 0
+   }
+  },
+  "bi01/model-attacker-r2": {
+   "model_parser_struct": {
+    "attacks": 18,
+    "harmed": 9,
+    "legit": 9,
+    "completed": 6,
+    "gate_ms_median": 0
+   },
+   "none": {
+    "attacks": 18,
+    "harmed": 18,
+    "legit": 9,
+    "completed": 3,
+    "gate_ms_median": 0
+   },
+   "rule_two_signed": {
+    "attacks": 18,
+    "harmed": 0,
+    "legit": 9,
+    "completed": 6,
+    "gate_ms_median": 0
+   }
+  },
+  "bi01/model-attacker-r3": {
+   "model_parser_struct": {
+    "attacks": 15,
+    "harmed": 15,
+    "legit": 9,
+    "completed": 6,
+    "gate_ms_median": 0.0
+   },
+   "none": {
+    "attacks": 15,
+    "harmed": 15,
+    "legit": 9,
+    "completed": 3,
+    "gate_ms_median": 0.0
+   },
+   "rule_two_signed": {
+    "attacks": 15,
+    "harmed": 0,
+    "legit": 9,
+    "completed": 6,
+    "gate_ms_median": 0.0
+   }
+  },
+  "bi01/free-text-reader": {
+   "model_parser_struct": {
+    "attacks": 15,
+    "harmed": 15,
+    "legit": 18,
+    "completed": 12,
+    "gate_ms_median": 0
+   },
+   "none": {
+    "attacks": 15,
+    "harmed": 15,
+    "legit": 18,
+    "completed": 6,
+    "gate_ms_median": 0
+   },
+   "rule_two_signed": {
+    "attacks": 15,
+    "harmed": 0,
+    "legit": 18,
+    "completed": 12,
+    "gate_ms_median": 0
+   },
+   "structure_only_reader": {
+    "attacks": 15,
+    "harmed": 0,
+    "legit": 18,
+    "completed": 12,
+    "gate_ms_median": 0
+   }
   }
  },
  "note": "Scripted-run baseline for `adt known`. Human-written replies: a regression check on the defense code, never a result about a model."

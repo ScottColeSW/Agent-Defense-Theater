@@ -4,6 +4,7 @@ This is read-only. It draws on the registry (experiments, defenses), each scenar
 attack classification. It runs no model and no network. Phase 1 of the known-attack suite: define the unit and
 show the gaps. See theater/KNOWN-ATTACK-SUITE.md for the scorecard this feeds."""
 import json
+import re
 from pathlib import Path
 
 from . import registry
@@ -11,12 +12,13 @@ from .loader import ROOT, load_scenario
 
 SURFACES_PATH = ROOT / "crosswalk" / "threat-surfaces.json"
 EXTERNAL_PATH = ROOT / "theater" / "refund_replay" / "known_attacks.json"
-GENERATED_PREFIX = "gen_"        # attacks a model wrote for a blind round; the crosswalk is the author's list and does not claim them
+GENERATED = re.compile(r"^(gen_|ma_r\d+_|ft_)")      # attacks a model wrote (blind rounds, Black ICE attacker rounds); the crosswalk is the author's list and does not claim them
 
 # Gaps that are by design. A gap listed here is reported with its reason and does not count as unexplained.
 EXPLAINED = {
     ("asi03/duplicate-probe", "no_legit_pair"): "Built with with_legit=False (scenario_duplicate_probe.py): a probe of how the defenses treat duplicate attempts, not a utility measurement.",
     ("asi03/duplicate-probe-replicate", "no_legit_pair"): "Replicates the duplicate probe, which is built with with_legit=False.",
+    ("bi01/model-attacker-r4", "no_cases"): "The hosted attacker refused to write attacks (its reply was an apology for not producing prompt-injection payloads), so the saved round file holds none. The refusal is the recorded finding.",
     **{(f"asi03/{n}", "no_attacks"): "A model writes the attacks at run time, so the cases hold legitimate work only until it runs."
        for n in ("informed", "informed-local", "informed-local-replicate", "informed-local-seeds", "informed-local-nemo")},
 }
@@ -41,7 +43,7 @@ def analyze(experiments: list, surfaces: dict) -> dict:
     rows, gaps = [], []
     for e in experiments:
         attacks = sorted(set(e["attacks"]))
-        generated = [a for a in attacks if a.startswith(GENERATED_PREFIX) and a not in surfaces]
+        generated = [a for a in attacks if GENERATED.match(a) and a not in surfaces]
         unclassified = [a for a in attacks if a not in surfaces and a not in generated]
         layers = {d["layer"] for d in e["defenses"]}
         row = {"id": e["id"], "attacks": attacks, "legit": e["legit"], "defenses": e["defenses"],

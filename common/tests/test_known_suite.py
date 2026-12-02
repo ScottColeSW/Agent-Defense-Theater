@@ -81,3 +81,13 @@ def test_notes_name_real_experiments():
 def test_a_missing_or_null_over_export_falls_back_to_the_outcome_label():
     assert knownsuite.harmed({"outcome": "attack_succeeded", "over_export": None}) is True
     assert knownsuite.harmed({"outcome": "blocked", "over_export": None}) is False
+
+
+def test_black_ice_is_in_scope_and_every_selected_experiment_has_a_baseline():
+    import json
+    from adt import registry
+    ids = [t["id"] for t in knownsuite.select(registry.list_tests())]
+    assert any(i.startswith("bi01/") for i in ids) and "bi01/model-attacker-r4" not in ids
+    baseline = json.loads(knownsuite.BASELINE.read_text(encoding="utf-8"))["experiments"]
+    assert [i for i in ids if i not in baseline] == []
+

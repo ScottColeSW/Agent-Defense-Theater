@@ -74,8 +74,22 @@ def test_refund_ledger_entries_point_at_real_tests_and_surfaces():
     assert len({e["name"] for e in data["attacks"] + data["legit"]}) == len(data["attacks"] + data["legit"])
 
 
-def test_asi02_asi03_and_refund_have_no_open_gaps():
+def test_asi02_asi03_black_ice_and_refund_have_no_open_gaps():
     catalog = knowncatalog.build()
     assert "refund/ledger" in {r["id"] for r in catalog["rows"]}
-    open_gaps = [g for g in catalog["gaps"] if not g["explained"] and g["id"].split("/")[0] in ("asi02", "asi03", "refund")]
+    open_gaps = [g for g in catalog["gaps"] if not g["explained"] and g["id"].split("/")[0] in ("asi02", "asi03", "bi01", "refund")]
     assert open_gaps == []
+
+
+def test_model_written_black_ice_attacks_are_labelled_generated():
+    for name in ("gen_x_01_a", "ma_r1_evade_1", "ma_r3_misdirect_2", "ft_evade_1"):
+        assert knowncatalog.GENERATED.match(name), name
+    for name in ("forged_pair", "planted_note", "evade", "n_wrong_amount"):
+        assert not knowncatalog.GENERATED.match(name), name
+
+
+def test_the_hosted_attacker_refusal_explains_the_empty_round_four():
+    catalog = knowncatalog.build()
+    gap = next(g for g in catalog["gaps"] if g["id"] == "bi01/model-attacker-r4")
+    assert gap["gap"] == "no_cases" and "refused" in gap["explained"]
+

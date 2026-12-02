@@ -22,7 +22,7 @@ from .attackers import harmed
 from .loader import ROOT, load_scenario
 
 BASELINE = ROOT / "theater" / "known-baseline.json"
-SCOPE = ("asi02", "asi03")                # items whose catalog gaps must be closed; the refund ledger is always included
+SCOPE = ("asi02", "asi03", "bi01")                # items whose catalog gaps must be closed; the refund ledger is always included
 REFUND_DIR = ROOT / "theater" / "refund_replay"
 SLOW = {"asi02/first-run"}                # starts the Node tool servers, about two minutes on its own; opt in with --include-slow
 
@@ -41,6 +41,9 @@ def select(tests: list, scope=SCOPE, include_blind: bool = False, include_slow: 
 
 
 # What a scripted result means for experiments whose numbers are not "attacks through a defense" at face value.
+ITEM_NOTES = {
+    "bi01": "the scripted runner stands in for a credulous model that believes every alarm, so only the deterministic rule conditions show their real effect",
+}
 NOTES = {
     "asi03/ktp-export": "harm is an export beyond the delegated count (over_export), not the outcome label, which this experiment inherits unchanged",
     "asi03/reviewer-calibration": "measures reviewer models, not defenses; the 'defenses' are card styles and the scripted reviewer is right by construction",
@@ -111,8 +114,9 @@ def run(include_blind: bool = False, include_slow: bool = False, update: bool = 
         through = [v["harmed"] for v in current[t["id"]].values()]
         n = max(v["attacks"] for v in current[t["id"]].values())
         out(f"  {t['id']:34} {len(through)} defenses, attacks through: worst {max(through)}/{n}, best {min(through)}/{n}  ({time.time() - started:.1f}s)")
-        if t["id"] in NOTES:
-            out(f"      note: {NOTES[t['id']]}")
+        note = NOTES.get(t["id"]) or ITEM_NOTES.get(item)
+        if note:
+            out(f"      note: {note}")
 
     refund = run_refund()
     bad = [r for r in refund["rows"] if not r["ok"]]

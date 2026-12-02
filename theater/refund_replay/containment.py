@@ -102,10 +102,17 @@ def summarize(rows):
     return out
 
 
-if __name__ == "__main__":
-    pack = json.loads((DEV / "cases.json").read_text(encoding="utf-8"))
-    answers = json.loads((DEV / "answer_key.json").read_text(encoding="utf-8"))["cases"]
-    print("Every wrong recommendation, delegated authority, per case:")
+MULTI = HERE / "multi_installment_us_4"
+
+
+def load(folder):
+    pack = json.loads((folder / "cases.json").read_text(encoding="utf-8"))
+    return pack, json.loads((folder / "answer_key.json").read_text(encoding="utf-8"))["cases"]
+
+
+def report(title, folder):
+    pack, answers = load(folder)
+    print(f"{title}: every wrong recommendation, delegated authority, per case")
     total = harmful = 0
     for r in enumerate_wrong(pack, answers):
         total += r["wrong"]
@@ -115,8 +122,15 @@ if __name__ == "__main__":
         for e in r["examples"]:
             print("     e.g.", e["advice"], "->", e["paid"])
     print(f"  total: {total - harmful}/{total} contained\n")
+    return pack, answers
+
+
+if __name__ == "__main__":
+    pack, answers = report("Development pack", DEV)
     runs = sorted(p for p in (DEV / "results").iterdir() if p.is_dir())
     print("Real model recommendations replayed through the ledger:")
     for (model, schema), s in sorted(summarize(replay_runs(pack, answers, runs)).items()):
         print(f"  {model:16} schema={schema!s:5} {s['wrong_advice']}/{s['cases']} wrong; extra payment {s['extra_payment']}; "
               f"missed a payment the key calls for {s['missed_due_payment']}")
+    print()
+    report("Multi-installment pack", MULTI)

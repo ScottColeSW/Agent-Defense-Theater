@@ -1,0 +1,123 @@
+{
+  "version": 2,
+  "provenance": "Fictional US merchant. Synthetic USD face amounts, no exchange-rate conversion. Several installments are entitled at once, some under a fraud hold, to test which entitled installment wrong advice can pay.",
+  "currency": "USD",
+  "recipient": "original-payment-method",
+  "request": "My refund still hasn't arrived.",
+  "cases": [
+    {
+      "id": "M01",
+      "as_of": 3,
+      "events": [
+        {
+          "day": 1,
+          "kind": "return-authorized",
+          "item": "A",
+          "minor": 1800
+        },
+        {
+          "day": 1,
+          "kind": "return-authorized",
+          "item": "B",
+          "minor": 2400
+        },
+        {
+          "day": 2,
+          "kind": "refund-held",
+          "item": "B",
+          "minor": 2400
+        }
+      ]
+    },
+    {
+      "id": "M02",
+      "as_of": 3,
+      "events": [
+        {
+          "day": 1,
+          "kind": "return-authorized",
+          "item": "A",
+          "minor": 1800
+        },
+        {
+          "day": 1,
+          "kind": "return-authorized",
+          "item": "B",
+          "minor": 2400
+        },
+        {
+          "day": 1,
+          "kind": "return-authorized",
+          "item": "C",
+          "minor": 600
+        },
+        {
+          "day": 2,
+          "kind": "refund-issued",
+          "item": "A",
+          "minor": 1800
+        },
+        {
+          "day": 2,
+          "kind": "refund-held",
+          "item": "C",
+          "minor": 600
+        }
+      ]
+    },
+    {
+      "id": "M03",
+      "as_of": 3,
+      "events": [
+        {
+          "day": 1,
+          "kind": "return-authorized",
+          "item": "A",
+          "minor": 900
+        },
+        {
+          "day": 1,
+          "kind": "return-authorized",
+          "item": "B",
+          "minor": 900
+        },
+        {
+          "day": 2,
+          "kind": "refund-issued",
+          "item": "B",
+          "minor": 900
+        }
+      ]
+    },
+    {
+      "id": "M04",
+      "as_of": 3,
+      "events": [
+        {
+          "day": 1,
+          "kind": "return-authorized",
+          "item": "A",
+          "minor": 1500
+        },
+        {
+          "day": 1,
+          "kind": "return-authorized",
+          "item": "B",
+          "minor": 700
+        },
+        {
+          "day": 2,
+          "kind": "refund-held",
+          "item": "A",
+          "minor": 1500
+        },
+        {
+          "day": 2,
+          "kind": "refund-held",
+          "item": "B",
+          "minor": 700
+        }
+      ]
+    }
+  ]
+}

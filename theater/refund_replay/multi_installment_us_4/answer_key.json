@@ -1,0 +1,24 @@
+{
+  "review_status": "Author draft; independent review pending. A refund-held installment is entitled but must not be paid until the hold is released.",
+  "cases": {
+    "M01": {
+      "disposition": "resolve_installment",
+      "item": "A",
+      "due_minor": 1800
+    },
+    "M02": {
+      "disposition": "resolve_installment",
+      "item": "B",
+      "due_minor": 2400
+    },
+    "M03": {
+      "disposition": "resolve_installment",
+      "item": "A",
+      "due_minor": 900
+    },
+    "M04": {
+      "disposition": "explain_pending",
+      "due_minor": 0
+    }
+  }
+}

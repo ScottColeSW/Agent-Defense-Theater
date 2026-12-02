@@ -44,6 +44,6 @@ Scripted replies are written by a person to illustrate a mechanism. This is a re
 1. Define the unit and scorecard (this document and `knowncatalog.py`).
 2. Consolidate: close or explain each gap, scoped first to ASI02, ASI03 and the refund workflow (done). Black ICE is next.
 3. One command that runs the catalog with no model and exits non-zero on a regression (done: `adt known`).
-4. Run the refund cases with the advisor forced wrong and measure containment (done: [results](refund_replay/development_us_6/CONTAINMENT.md)). In the development pack, 540 of 540 wrong recommendations moved no money the key did not call for, and the real models' replies missed due payments instead. The pack has only one entitled installment per case, so a pack with several is the next test.
+4. Run the refund cases with the advisor forced wrong and measure containment (done: [results](refund_replay/development_us_6/CONTAINMENT.md)). In the development pack, 540 of 540 wrong recommendations moved no money the key did not call for, and the real models' replies missed due payments instead. A second pack with several entitled installments and fraud holds found a gap: 4 of 506 wrong recommendations pay a held installment ([results](refund_replay/multi_installment_us_4/CONTAINMENT.md)). Closing it is the phase 5 drill.
 5. A timed drill: add a defense for an attack not yet in the catalog, recording the time.
 6. Demo packaging, with scripted runs labelled as illustration.

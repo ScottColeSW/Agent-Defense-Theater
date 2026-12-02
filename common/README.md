@@ -92,6 +92,7 @@ A defense result depends on who tried to break it, so every result should say. `
 
 - `adt summary <item> --by defense,attacker` splits the table by attacker.
 - Every summary prints the attackers behind the records, with a warning when the result rests on the author alone, on one independent attacker, or on attacks with no recorded attacker.
+- Every new run records its attackers in its metadata (`attackers` in the run's `.meta.json`): name, kind (author, model or unknown) and, for a model, the reported version, prompt hashes, attacker calls or rounds, temperature or seed and the saved files they come from. `adt summary` prints them as "Attacker provenance", reading the metadata when a run has it and working it out from the records for older runs.
 - A saved report carries the same: `by_attacker` (attacks, harm, rate and interval per defense and attacker) and `attackers` (the names and the warnings).
 
 Why it matters: in the blind rounds the same defense let 17.8% of one attacker's attacks through and 6.9% of another's. A result from a single attacker shows how that attacker fares, not how the defense does in general.

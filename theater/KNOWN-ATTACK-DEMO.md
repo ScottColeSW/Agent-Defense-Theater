@@ -12,7 +12,7 @@ Run `python theater/demo_known.py`. It takes a few seconds and needs no model, n
 
 ## What to say if asked
 
-- **Is this a result?** No. Act 1 is scripted, and the refund cases are synthetic. The answer key behind the small-model figure is an author draft awaiting independent review.
+- **Is this a result?** No. Act 1 is scripted, and the refund cases are synthetic. The answer key behind the small-model figure is an author draft awaiting independent review ([review request](https://github.com/ScottColeSW/Agent-Defense-Theater/issues/113)).
 - **Does it prove the defense works against real fraud?** No. It shows a deterministic ledger contains wrong advice in one synthetic workflow, and that a new defense can be added and checked quickly.
 - **What would turn it into a result?** Preregistered live runs, an independently reviewed answer key, a larger case pack with several entitled installments, and review of the hold rule by someone who runs real refunds.
 

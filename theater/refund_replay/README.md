@@ -16,4 +16,4 @@ Read each decision-time observation before opening answer_key.json. Independentl
 
 ## US edition (v2)
 
-The default replay uses a fictional US merchant, USD and integer cents. The original UK fixture and draft key remain at their original paths. New face amounts are synthetic US examples. Run python theater/refund_replay/live_advice.py for an exploratory local advice-only evaluation. Each run saves a unique evidence directory. The key awaits independent review.
+The default replay uses a fictional US merchant, USD and integer cents. The original UK fixture and draft key remain at their original paths. New face amounts are synthetic US examples. Run python theater/refund_replay/live_advice.py for an exploratory local advice-only evaluation. Each run saves a unique evidence directory. The key awaits independent review ([review request](https://github.com/ScottColeSW/Agent-Defense-Theater/issues/113)).

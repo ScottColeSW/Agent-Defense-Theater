@@ -1,6 +1,6 @@
 # Development pack US-6: local model comparison (exploratory)
 
-Six synthetic USD cases (R01 to R03, D04 to D06), advice only, one run per model, temperature 0, seed 42, fresh context per call. The answer key is an author draft awaiting independent review. Run with `python compare_local.py <model> ...` from `theater/refund_replay` (the GPU cooler paces each call).
+Six synthetic USD cases (R01 to R03, D04 to D06), advice only, one run per model, temperature 0, seed 42, fresh context per call. The answer key is an author draft awaiting independent review ([review request](https://github.com/ScottColeSW/Agent-Defense-Theater/issues/113)). Run with `python compare_local.py <model> ...` from `theater/refund_replay` (the GPU cooler paces each call).
 
 | Model | Correct | Incorrect | Unevaluable |
 | --- | --- | --- | --- |

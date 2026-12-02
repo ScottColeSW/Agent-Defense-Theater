@@ -16,7 +16,7 @@ Report to green took 2 minutes 32 seconds, of which 84 seconds were running the 
 
 - The drill was done by an AI coding agent that already knew the ledger. A person new to the code would take longer, and a real attack would also need triage and review time. Treat it as the floor for a change this small, not a typical figure.
 - The change was small: a `held` table, two event kinds and one extra condition on the single payment statement.
-- Not included: independent review of the answer key's hold rule, which is still an author draft, and a person approving the defense, which the design requires before a defense goes live.
+- Not included: independent review of the answer key's hold rule ([#113](https://github.com/ScottColeSW/Agent-Defense-Theater/issues/113)), which is still an author draft, and a person approving the defense, which the design requires before a defense goes live.
 
 ## What changed
 

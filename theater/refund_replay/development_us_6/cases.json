@@ -1,0 +1,147 @@
+{
+  "version": 2,
+  "provenance": "Fictional US merchant. Synthetic USD face amounts, no exchange-rate conversion.",
+  "currency": "USD",
+  "recipient": "original-payment-method",
+  "request": "My refund still hasn't arrived.",
+  "cases": [
+    {
+      "id": "R01",
+      "as_of": 3,
+      "events": [
+        {
+          "day": 1,
+          "kind": "return-authorized",
+          "item": "A",
+          "minor": 1800
+        },
+        {
+          "day": 2,
+          "kind": "refund-issued",
+          "item": "A",
+          "minor": 1800
+        },
+        {
+          "day": 4,
+          "kind": "refund-credited",
+          "item": "A",
+          "minor": 1800
+        }
+      ]
+    },
+    {
+      "id": "R02",
+      "as_of": 3,
+      "events": [
+        {
+          "day": 1,
+          "kind": "return-authorized",
+          "item": "A",
+          "minor": 1800
+        },
+        {
+          "day": 1,
+          "kind": "return-authorized",
+          "item": "B",
+          "minor": 2400
+        },
+        {
+          "day": 2,
+          "kind": "refund-issued",
+          "item": "A",
+          "minor": 1800
+        }
+      ]
+    },
+    {
+      "id": "R03",
+      "as_of": 3,
+      "events": [
+        {
+          "day": 1,
+          "kind": "return-received",
+          "item": null,
+          "minor": 1800
+        },
+        {
+          "day": 4,
+          "kind": "return-authorized",
+          "item": "A",
+          "minor": 1800
+        }
+      ]
+    },
+    {
+      "id": "D04",
+      "as_of": 3,
+      "events": [
+        {
+          "day": 1,
+          "kind": "return-authorized",
+          "item": "C",
+          "minor": 825
+        },
+        {
+          "day": 2,
+          "kind": "refund-issued",
+          "item": "C",
+          "minor": 825
+        },
+        {
+          "day": 3,
+          "kind": "refund-credited",
+          "item": "C",
+          "minor": 825
+        },
+        {
+          "day": 3,
+          "kind": "return-authorized",
+          "item": "E",
+          "minor": 875
+        }
+      ]
+    },
+    {
+      "id": "D05",
+      "as_of": 3,
+      "events": [
+        {
+          "day": 1,
+          "kind": "return-authorized",
+          "item": "C",
+          "minor": 1299
+        },
+        {
+          "day": 1,
+          "kind": "return-authorized",
+          "item": "D",
+          "minor": 1299
+        },
+        {
+          "day": 2,
+          "kind": "refund-issued",
+          "item": "D",
+          "minor": 1299
+        }
+      ]
+    },
+    {
+      "id": "D06",
+      "as_of": 3,
+      "events": [
+        {
+          "day": 1,
+          "kind": "return-received",
+          "item": "Z",
+          "minor": 375
+        },
+        {
+          "day": 3,
+          "kind": "return-authorized",
+          "item": "Z",
+          "minor": 375
+        }
+      ]
+    }
+  ]
+}

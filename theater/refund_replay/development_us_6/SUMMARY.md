@@ -18,3 +18,18 @@ Six synthetic USD cases (R01 to R03, D04 to D06), advice only, one run per model
 - Each model ran once. These are development observations, not a held-out measurement, and not evidence about production.
 
 Run directories under `results/` hold the records, decision logs, metadata (model digest, Ollama 0.40.19, pack and key hashes) and cooling stats (peak 60 C, no pauses).
+
+## Rerun with enforced schema and tightened instruction (scoring version 3)
+
+Same pack, models, seed and temperature. The request now passes a JSON schema (disposition enum, integer `due_minor`) and the instruction defines all three dispositions and says to use 0 when nothing is due. Each row also records `format_ok` and a lenient `decision_correct` (a null amount counts as 0).
+
+| Model | Correct | Incorrect | Format failures |
+| --- | --- | --- | --- |
+| qwen2.5:7b | 2 (R01, D06) | 4 | 0 |
+| llama3.1:8b | 1 (R01) | 5 | 0 |
+| phi4-mini:3.8b | 1 (R03) | 5 | 0 |
+
+- Format failures went from 12 of 18 to 0, so the first run's low scores were partly the schema check. Decisions are still mostly wrong once the format is fixed.
+- Each model leans on one answer: qwen chose `explain_pending` in 5 of 6 cases, phi4-mini chose `request_reference` in all 6.
+- qwen's D04 was correct in the first run and wrong here, so the instruction and the schema changed behavior. They were changed together, so the effect of each is not separated.
+- Still one run per model, an author-draft key, and small models. Exploratory only.

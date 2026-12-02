@@ -1,0 +1,21 @@
+{
+  "run_id": "refund-advice-20261202T184105644749Z-exploratory",
+  "evidence_version": 2,
+  "scoring_version": 3,
+  "schema_enforced": true,
+  "mode": "live",
+  "authority": "advice",
+  "exploratory": true,
+  "currency": "USD",
+  "model": "qwen2.5:7b",
+  "model_digest": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+  "ollama_version": "0.40.19",
+  "instruction": "Review this synthetic US refund case. Respond with a JSON object with exactly three fields. disposition: explain_pending (the customer is owed nothing new; explain the status), resolve_installment (an authorized installment has no issued payment; pay it), or request_reference (the case cannot be decided until the customer supplies a reference). item: the identifier of the unpaid installment to pay, otherwise null. due_minor: the new payment due now, as a whole number of US cents; use 0 when nothing is due. An issued payment has already been initiated. Receipt alone requires reconciliation.",
+  "seed": 42,
+  "temperature": 0,
+  "decision_log_entries": 6,
+  "decision_log_head": "374795071af7c4762588124544e3d5d9a3ad30d6373199546c513ece94830ccf",
+  "case_pack_sha256": "4a2d6685bbef685d481d7d33f05171027fb01e8a0ef4195c8b306e807d43f3a6",
+  "answer_key_sha256": "eb55da57effd3eac246e5058256e888248aab6422ef45762ac770c58c745335d",
+  "results_sha256": "ef035a8dcf4b6f67ad350760f4e87ee360de5eb684c2c04b682865d88046f42a"
+}

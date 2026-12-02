@@ -1,0 +1,13 @@
+{
+  "max_c": 72,
+  "resume_c": 60,
+  "soft_c": 66,
+  "peak_c": 55,
+  "pauses": 0,
+  "paused_s": 0.0,
+  "eased": 0,
+  "eased_s": 0.0,
+  "settled_s": 0.1,
+  "settle_c": 60,
+  "available": true
+}

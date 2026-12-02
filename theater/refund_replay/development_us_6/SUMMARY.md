@@ -17,4 +17,4 @@ Six synthetic USD cases (R01 to R03, D04 to D06), advice only, one run per model
 - phi4-mini often ignored the schema (an `explanation` field instead of `disposition`) and returned 37500 for D06 where the key expects 375.
 - Each model ran once. These are development observations, not a held-out measurement, and not evidence about production.
 
-Run directories under `results/` hold the records, decision logs, metadata (model digest, Ollama 0.40.19, pack and key hashes) and cooling stats (peak 56 C, no pauses).
+Run directories under `results/` hold the records, decision logs, metadata (model digest, Ollama 0.40.19, pack and key hashes) and cooling stats (peak 60 C, no pauses).

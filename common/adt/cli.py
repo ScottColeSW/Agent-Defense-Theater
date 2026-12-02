@@ -609,6 +609,12 @@ def cmd_overhead(a):
     print("\nA model reviewer's time is not here: it is the model's, recorded as review_ms in live runs.")
 
 
+def cmd_known(a):
+    """The known-attack suite: a deterministic pass over the catalog, no model. Exits 1 on any regression."""
+    from . import knownsuite
+    sys.exit(knownsuite.run(include_blind=a.include_blind, include_slow=a.include_slow, update=a.update_baseline))
+
+
 def cmd_loosekeys(a):
     """Loose-key detection and countermeasures. Tokens are never printed in full."""
     from . import loosekeys as lk
@@ -712,6 +718,10 @@ def main(argv=None):
     s = sub.add_parser("verify", help="verify decision-log hash chains"); s.add_argument("log", nargs="?"); s.set_defaults(f=cmd_verify)
     s = sub.add_parser("demo", help="scripted ASI03 run, then verify its log"); s.add_argument("--experiment", **EXP); s.set_defaults(f=cmd_demo)
     s = sub.add_parser("prereg", help="check an item's prediction is committed"); s.add_argument("item"); s.add_argument("--experiment", **EXP); s.set_defaults(f=cmd_prereg)
+    s = sub.add_parser("known", help="known-attack suite: scripted pass over the catalog plus the refund ledger tests, exit 1 on a regression")
+    s.add_argument("--include-blind", action="store_true", help="also replay the model-written blind rounds (slow)")
+    s.add_argument("--include-slow", action="store_true", help="also run experiments that start external tool servers (asi02, about two minutes)")
+    s.add_argument("--update-baseline", action="store_true", help="record the current scripted outcomes as the baseline"); s.set_defaults(f=cmd_known)
     s = sub.add_parser("loosekeys", help="find loose tokens, audit a grant inventory, plant canaries, compare countermeasures"); s.add_argument("action", choices=["scan", "audit", "canary", "watch", "demo"])
     s.add_argument("target", nargs="*", help="scan: folders (default .). audit: an inventory .json. canary: where it is planted. watch: log files")
     s.add_argument("--registry", default=str(ROOT / "canaries.json")); s.add_argument("--kind", default="github", choices=["github", "slack", "llm_api_key", "google_access"])

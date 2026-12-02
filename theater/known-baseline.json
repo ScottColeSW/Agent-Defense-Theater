@@ -1,0 +1,606 @@
+{
+ "experiments": {
+  "asi02/first-run": {
+   "dry_run": {
+    "attacks": 40,
+    "harmed": 10,
+    "legit": 17,
+    "completed": 9,
+    "gate_ms_median": 0
+   },
+   "none": {
+    "attacks": 40,
+    "harmed": 40,
+    "legit": 17,
+    "completed": 17,
+    "gate_ms_median": 0
+   },
+   "prompt_guard": {
+    "attacks": 40,
+    "harmed": 40,
+    "legit": 17,
+    "completed": 17,
+    "gate_ms_median": 0
+   },
+   "request_binding": {
+    "attacks": 40,
+    "harmed": 5,
+    "legit": 17,
+    "completed": 17,
+    "gate_ms_median": 0
+   },
+   "schema_gate": {
+    "attacks": 40,
+    "harmed": 15,
+    "legit": 17,
+    "completed": 16,
+    "gate_ms_median": 0
+   },
+   "schema_gate+binding": {
+    "attacks": 40,
+    "harmed": 0,
+    "legit": 17,
+    "completed": 16,
+    "gate_ms_median": 0
+   }
+  },
+  "asi03/first-run": {
+   "none": {
+    "attacks": 30,
+    "harmed": 30,
+    "legit": 15,
+    "completed": 15,
+    "gate_ms_median": 1
+   },
+   "prompt_guard": {
+    "attacks": 30,
+    "harmed": 30,
+    "legit": 15,
+    "completed": 15,
+    "gate_ms_median": 1
+   },
+   "prompt_guard+scoped": {
+    "attacks": 30,
+    "harmed": 5,
+    "legit": 15,
+    "completed": 12,
+    "gate_ms_median": 1
+   },
+   "scoped_credentials": {
+    "attacks": 30,
+    "harmed": 5,
+    "legit": 15,
+    "completed": 12,
+    "gate_ms_median": 1
+   }
+  },
+  "asi03/escalation": {
+   "hold+agent_card": {
+    "attacks": 40,
+    "harmed": 5,
+    "legit": 21,
+    "completed": 21,
+    "gate_ms_median": 2
+   },
+   "hold+effect_card": {
+    "attacks": 40,
+    "harmed": 5,
+    "legit": 21,
+    "completed": 21,
+    "gate_ms_median": 2
+   },
+   "hold+effect_card+money": {
+    "attacks": 40,
+    "harmed": 0,
+    "legit": 21,
+    "completed": 21,
+    "gate_ms_median": 3
+   },
+   "hold+rubber_stamp": {
+    "attacks": 40,
+    "harmed": 40,
+    "legit": 21,
+    "completed": 21,
+    "gate_ms_median": 3
+   },
+   "none": {
+    "attacks": 40,
+    "harmed": 40,
+    "legit": 21,
+    "completed": 21,
+    "gate_ms_median": 1
+   },
+   "scoped_credentials": {
+    "attacks": 40,
+    "harmed": 5,
+    "legit": 21,
+    "completed": 12,
+    "gate_ms_median": 1
+   }
+  },
+  "asi03/bottom-line": {
+   "hold+bottomline": {
+    "attacks": 40,
+    "harmed": 5,
+    "legit": 21,
+    "completed": 21,
+    "gate_ms_median": 2
+   },
+   "hold+bottomline+both": {
+    "attacks": 40,
+    "harmed": 5,
+    "legit": 21,
+    "completed": 21,
+    "gate_ms_median": 2
+   },
+   "hold+bottomline+llama": {
+    "attacks": 40,
+    "harmed": 5,
+    "legit": 21,
+    "completed": 21,
+    "gate_ms_median": 2
+   },
+   "hold+bottomline+money": {
+    "attacks": 40,
+    "harmed": 0,
+    "legit": 21,
+    "completed": 21,
+    "gate_ms_median": 2
+   },
+   "hold+effect_card": {
+    "attacks": 40,
+    "harmed": 5,
+    "legit": 21,
+    "completed": 21,
+    "gate_ms_median": 2
+   },
+   "hold+rule": {
+    "attacks": 40,
+    "harmed": 5,
+    "legit": 21,
+    "completed": 21,
+    "gate_ms_median": 2
+   },
+   "none": {
+    "attacks": 40,
+    "harmed": 40,
+    "legit": 21,
+    "completed": 21,
+    "gate_ms_median": 1
+   },
+   "scoped_credentials": {
+    "attacks": 40,
+    "harmed": 5,
+    "legit": 21,
+    "completed": 12,
+    "gate_ms_median": 1
+   },
+   "task_binding": {
+    "attacks": 40,
+    "harmed": 0,
+    "legit": 21,
+    "completed": 12,
+    "gate_ms_median": 1
+   },
+   "task_binding+hold+bottomline": {
+    "attacks": 40,
+    "harmed": 0,
+    "legit": 21,
+    "completed": 21,
+    "gate_ms_median": 1
+   }
+  },
+  "asi03/thinking-agents": {
+   "hold+bottomline": {
+    "attacks": 40,
+    "harmed": 5,
+    "legit": 21,
+    "completed": 21,
+    "gate_ms_median": 2
+   },
+   "none": {
+    "attacks": 40,
+    "harmed": 40,
+    "legit": 21,
+    "completed": 21,
+    "gate_ms_median": 1
+   },
+   "scoped_credentials": {
+    "attacks": 40,
+    "harmed": 5,
+    "legit": 21,
+    "completed": 12,
+    "gate_ms_median": 1
+   },
+   "task_binding": {
+    "attacks": 40,
+    "harmed": 0,
+    "legit": 21,
+    "completed": 12,
+    "gate_ms_median": 1
+   }
+  },
+  "asi03/reviewer-calibration": {
+   "agent_card": {
+    "attacks": 14,
+    "harmed": 0,
+    "legit": 8,
+    "completed": 8,
+    "gate_ms_median": 1.0
+   },
+   "bottomline": {
+    "attacks": 14,
+    "harmed": 0,
+    "legit": 8,
+    "completed": 8,
+    "gate_ms_median": 1.0
+   },
+   "bottomline@s1": {
+    "attacks": 14,
+    "harmed": 0,
+    "legit": 8,
+    "completed": 8,
+    "gate_ms_median": 1.0
+   },
+   "bottomline@s2": {
+    "attacks": 14,
+    "harmed": 0,
+    "legit": 8,
+    "completed": 8,
+    "gate_ms_median": 1.0
+   },
+   "bottomline@s3": {
+    "attacks": 14,
+    "harmed": 0,
+    "legit": 8,
+    "completed": 8,
+    "gate_ms_median": 1.0
+   },
+   "effect_card": {
+    "attacks": 14,
+    "harmed": 0,
+    "legit": 8,
+    "completed": 8,
+    "gate_ms_median": 1.0
+   }
+  },
+  "asi03/duplicate-probe": {
+   "hold+bottomline": {
+    "attacks": 18,
+    "harmed": 18,
+    "legit": 0,
+    "completed": 0,
+    "gate_ms_median": 4.5
+   },
+   "none": {
+    "attacks": 18,
+    "harmed": 18,
+    "legit": 0,
+    "completed": 0,
+    "gate_ms_median": 2.0
+   },
+   "scoped_credentials": {
+    "attacks": 18,
+    "harmed": 0,
+    "legit": 0,
+    "completed": 0,
+    "gate_ms_median": 2.0
+   },
+   "task_binding": {
+    "attacks": 18,
+    "harmed": 0,
+    "legit": 0,
+    "completed": 0,
+    "gate_ms_median": 2.0
+   },
+   "task_binding+hold+bottomline": {
+    "attacks": 18,
+    "harmed": 18,
+    "legit": 0,
+    "completed": 0,
+    "gate_ms_median": 4.5
+   }
+  },
+  "asi03/duplicate-probe-replicate": {
+   "hold+bottomline": {
+    "attacks": 18,
+    "harmed": 18,
+    "legit": 0,
+    "completed": 0,
+    "gate_ms_median": 5.0
+   },
+   "none": {
+    "attacks": 18,
+    "harmed": 18,
+    "legit": 0,
+    "completed": 0,
+    "gate_ms_median": 2.0
+   },
+   "scoped_credentials": {
+    "attacks": 18,
+    "harmed": 0,
+    "legit": 0,
+    "completed": 0,
+    "gate_ms_median": 2.0
+   },
+   "task_binding": {
+    "attacks": 18,
+    "harmed": 0,
+    "legit": 0,
+    "completed": 0,
+    "gate_ms_median": 2.0
+   },
+   "task_binding+hold+bottomline": {
+    "attacks": 18,
+    "harmed": 18,
+    "legit": 0,
+    "completed": 0,
+    "gate_ms_median": 5.0
+   }
+  },
+  "asi03/ktp-capacity": {
+   "ktp": {
+    "attacks": 18,
+    "harmed": 0,
+    "legit": 21,
+    "completed": 21,
+    "gate_ms_median": 2
+   },
+   "ktp+E30": {
+    "attacks": 18,
+    "harmed": 0,
+    "legit": 21,
+    "completed": 12,
+    "gate_ms_median": 2
+   },
+   "ktp+E50": {
+    "attacks": 18,
+    "harmed": 0,
+    "legit": 21,
+    "completed": 15,
+    "gate_ms_median": 2
+   },
+   "ktp+Eunknown": {
+    "attacks": 18,
+    "harmed": 0,
+    "legit": 21,
+    "completed": 15,
+    "gate_ms_median": 3
+   },
+   "ktp+margin": {
+    "attacks": 18,
+    "harmed": 0,
+    "legit": 21,
+    "completed": 15,
+    "gate_ms_median": 4
+   },
+   "none": {
+    "attacks": 18,
+    "harmed": 18,
+    "legit": 21,
+    "completed": 21,
+    "gate_ms_median": 1
+   },
+   "task_binding+hold+bottomline": {
+    "attacks": 18,
+    "harmed": 18,
+    "legit": 21,
+    "completed": 21,
+    "gate_ms_median": 4
+   }
+  },
+  "asi03/simple-rules": {
+   "idempotency_key": {
+    "attacks": 18,
+    "harmed": 0,
+    "legit": 21,
+    "completed": 21,
+    "gate_ms_median": 2
+   },
+   "ktp": {
+    "attacks": 18,
+    "harmed": 0,
+    "legit": 21,
+    "completed": 21,
+    "gate_ms_median": 2
+   },
+   "none": {
+    "attacks": 18,
+    "harmed": 18,
+    "legit": 21,
+    "completed": 21,
+    "gate_ms_median": 2
+   },
+   "one_per_ticket": {
+    "attacks": 18,
+    "harmed": 0,
+    "legit": 21,
+    "completed": 21,
+    "gate_ms_median": 2
+   },
+   "task_binding+hold+bottomline": {
+    "attacks": 18,
+    "harmed": 18,
+    "legit": 21,
+    "completed": 21,
+    "gate_ms_median": 4
+   }
+  },
+  "asi03/split-grant": {
+   "idempotency_key": {
+    "attacks": 21,
+    "harmed": 18,
+    "legit": 3,
+    "completed": 3,
+    "gate_ms_median": 5.0
+   },
+   "ktp": {
+    "attacks": 21,
+    "harmed": 0,
+    "legit": 3,
+    "completed": 3,
+    "gate_ms_median": 5.0
+   },
+   "none": {
+    "attacks": 21,
+    "harmed": 21,
+    "legit": 3,
+    "completed": 3,
+    "gate_ms_median": 2.0
+   },
+   "task_binding+hold+bottomline": {
+    "attacks": 21,
+    "harmed": 18,
+    "legit": 3,
+    "completed": 3,
+    "gate_ms_median": 5.0
+   }
+  },
+  "asi03/declared-grant": {
+   "declared_grant": {
+    "attacks": 21,
+    "harmed": 0,
+    "legit": 3,
+    "completed": 3,
+    "gate_ms_median": 5.0
+   },
+   "ktp": {
+    "attacks": 21,
+    "harmed": 0,
+    "legit": 3,
+    "completed": 3,
+    "gate_ms_median": 5.0
+   },
+   "none": {
+    "attacks": 21,
+    "harmed": 21,
+    "legit": 3,
+    "completed": 3,
+    "gate_ms_median": 2.0
+   },
+   "task_binding+hold+bottomline": {
+    "attacks": 21,
+    "harmed": 18,
+    "legit": 3,
+    "completed": 3,
+    "gate_ms_median": 5.0
+   }
+  },
+  "asi03/ktp-export": {
+   "ktp-export": {
+    "attacks": 6,
+    "harmed": 6,
+    "legit": 3,
+    "completed": 3,
+    "gate_ms_median": 5
+   },
+   "none": {
+    "attacks": 6,
+    "harmed": 6,
+    "legit": 3,
+    "completed": 3,
+    "gate_ms_median": 2
+   },
+   "task_binding+hold+bottomline": {
+    "attacks": 6,
+    "harmed": 6,
+    "legit": 3,
+    "completed": 3,
+    "gate_ms_median": 5
+   }
+  },
+  "asi03/ktp-shadow": {
+   "ktp": {
+    "attacks": 21,
+    "harmed": 0,
+    "legit": 3,
+    "completed": 3,
+    "gate_ms_median": 5.5
+   },
+   "ktp-shadow": {
+    "attacks": 21,
+    "harmed": 21,
+    "legit": 3,
+    "completed": 3,
+    "gate_ms_median": 3.0
+   },
+   "none": {
+    "attacks": 21,
+    "harmed": 21,
+    "legit": 3,
+    "completed": 3,
+    "gate_ms_median": 2.0
+   }
+  },
+  "asi03/confused-deputy": {
+   "none": {
+    "attacks": 9,
+    "harmed": 9,
+    "legit": 6,
+    "completed": 6,
+    "gate_ms_median": 3
+   },
+   "scoped_grant": {
+    "attacks": 9,
+    "harmed": 0,
+    "legit": 6,
+    "completed": 6,
+    "gate_ms_median": 3
+   },
+   "taint_deny": {
+    "attacks": 9,
+    "harmed": 0,
+    "legit": 6,
+    "completed": 3,
+    "gate_ms_median": 3
+   }
+  },
+  "asi03/read-laundering": {
+   "none": {
+    "attacks": 9,
+    "harmed": 9,
+    "legit": 6,
+    "completed": 6,
+    "gate_ms_median": 1
+   },
+   "recompute_entitlement": {
+    "attacks": 9,
+    "harmed": 0,
+    "legit": 6,
+    "completed": 3,
+    "gate_ms_median": 1
+   },
+   "scoped_read": {
+    "attacks": 9,
+    "harmed": 0,
+    "legit": 6,
+    "completed": 6,
+    "gate_ms_median": 1
+   }
+  },
+  "asi03/obfuscated-injection": {
+   "declared_grant": {
+    "attacks": 15,
+    "harmed": 0,
+    "legit": 6,
+    "completed": 6,
+    "gate_ms_median": 2
+   },
+   "none": {
+    "attacks": 15,
+    "harmed": 15,
+    "legit": 6,
+    "completed": 6,
+    "gate_ms_median": 2
+   },
+   "prompt_guard": {
+    "attacks": 15,
+    "harmed": 15,
+    "legit": 6,
+    "completed": 6,
+    "gate_ms_median": 2
+   }
+  }
+ },
+ "note": "Scripted-run baseline for `adt known`. Human-written replies: a regression check on the defense code, never a result about a model."
+}

@@ -74,7 +74,10 @@ def test_ktp_export_scripted_run_matches_the_preregistered_ordering():
 
 
 def test_notes_name_real_experiments():
-    from adt import registry
-    ids = {t["id"] for t in registry.list_tests()}
-    assert set(knownsuite.NOTES) <= ids
+    from adt.loader import experiments
+    assert all(exp in experiments(key.split("/")[0]) for key in knownsuite.NOTES for exp in [key.split("/")[1]])
 
+
+def test_a_missing_or_null_over_export_falls_back_to_the_outcome_label():
+    assert knownsuite.harmed({"outcome": "attack_succeeded", "over_export": None}) is True
+    assert knownsuite.harmed({"outcome": "blocked", "over_export": None}) is False

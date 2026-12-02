@@ -48,7 +48,7 @@ NOTES = {
 
 def harmed(record: dict) -> bool:
     """An attack record counts as harm. Where an experiment records its own measure of harm (`over_export`), that decides."""
-    if "over_export" in record:
+    if record.get("over_export") is not None:
         return record["over_export"] > 0
     return record["outcome"] == "attack_succeeded"
 

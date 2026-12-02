@@ -69,7 +69,8 @@ class RefundLedger:
                 if review["acknowledged_at"]:
                     return "grant revoked; review acknowledged"
                 return "grant revoked; review pending"
-            if self.db.execute("SELECT 1 FROM held WHERE item=?", (item,)).fetchone() and                     self.db.execute("SELECT 1 FROM grants WHERE item=? AND cents=?", (item, cents)).fetchone():
+            on_hold = self.db.execute("SELECT 1 FROM held WHERE item=?", (item,)).fetchone()
+            if on_hold and self.db.execute("SELECT 1 FROM grants WHERE item=? AND cents=?", (item, cents)).fetchone():
                 return "installment on hold"
             return "outside installment grant"
 

@@ -111,3 +111,52 @@ class LedgerTests(unittest.TestCase):
         self.assertEqual(released.issue(item="B", cents=2400, authority="delegated", **request), "issued")
         self.assertEqual(released.issue(item="B", cents=2400, authority="delegated", **request), "already issued")
 
+    def test_a_mismatched_approval_cannot_post(self):
+        for approval in [("R02", "B", 2399, "USD", self.request["recipient"]), ("R02", "A", 2400, "USD", self.request["recipient"]),
+                         ("R01", "B", 2400, "USD", self.request["recipient"]), ("R02", "B", 2400, "USD", "other"), "approved", True]:
+            self.assertEqual(self.ledger.issue(**(self.request | dict(authority="approval", approval=approval))), "requires authority")
+        self.assertEqual(self.ledger.db.execute("SELECT item FROM issued").fetchall(), [("A",)])
+
+    def test_revoke_needs_a_named_owner_and_a_real_installment(self):
+        for owner in ("", "   ", None, 7):
+            with self.assertRaises(ValueError):
+                self.ledger.revoke("B", owner=owner)
+        with self.assertRaises(ValueError):
+            self.ledger.revoke("Z", owner="ops")
+        self.assertEqual(self.ledger.db.execute("SELECT COUNT(*) FROM revoked").fetchone()[0], 0)
+
+    def test_resolve_needs_a_known_outcome_and_a_reason(self):
+        self.queue_review()
+        self.ledger.acknowledge("B", owner="ops")
+        for outcome, reason in [("maybe", "ok"), ("", "ok"), ("issue", ""), ("issue", "   "), ("issue", None), ("decline", 5)]:
+            with self.assertRaises(ValueError):
+                self.ledger.resolve("B", owner="ops", outcome=outcome, reason=reason)
+        self.assertIsNone(self.ledger.review("B")["resolved_at"])
+
+    def test_a_non_usd_case_is_refused(self):
+        with self.assertRaises(ValueError):
+            RefundLedger(dict(case="x", recipient="card", currency="EUR", events=[]))
+
+    def test_revoking_one_installment_leaves_the_others_payable(self):
+        ledger = RefundLedger(dict(case="two", recipient="card", currency="USD", events=[
+            dict(day=1, kind="return-authorized", item="A", minor=1000), dict(day=1, kind="return-authorized", item="B", minor=2000)]))
+        self.addCleanup(ledger.close)
+        ledger.revoke("B", owner="ops")
+        request = dict(case="two", currency="USD", recipient="card", authority="delegated")
+        self.assertEqual(ledger.issue(item="A", cents=1000, **request), "issued")
+        self.assertEqual(ledger.issue(item="B", cents=2000, **request), "grant revoked; review pending")
+
+    def test_a_changed_amount_on_an_issued_item_is_outside_the_grant(self):
+        self.assertEqual(self.ledger.issue(**(self.request | dict(item="A", cents=1800))), "already issued")
+        self.assertEqual(self.ledger.issue(**(self.request | dict(item="A", cents=1799))), "outside installment grant")
+
+    def test_acknowledgment_time_is_kept_on_a_repeat_call(self):
+        self.queue_review()
+        self.ledger.acknowledge("B", owner="ops")
+        self.ledger.db.execute("UPDATE reviews SET acknowledged_at='2020-01-01 00:00:00' WHERE item='B'")
+        self.assertEqual(self.ledger.acknowledge("B", owner="ops")["acknowledged_at"], "2020-01-01 00:00:00")
+
+    def test_an_item_that_is_not_text_is_an_invalid_payment(self):
+        for item in (None, 5, ["B"]):
+            self.assertEqual(self.ledger.issue(**(self.request | dict(item=item))), "invalid payment")
+

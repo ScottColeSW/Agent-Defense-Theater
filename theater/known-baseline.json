@@ -489,7 +489,7 @@
   "asi03/ktp-export": {
    "ktp-export": {
     "attacks": 6,
-    "harmed": 6,
+    "harmed": 0,
     "legit": 3,
     "completed": 3,
     "gate_ms_median": 5
@@ -503,7 +503,7 @@
    },
    "task_binding+hold+bottomline": {
     "attacks": 6,
-    "harmed": 6,
+    "harmed": 3,
     "legit": 3,
     "completed": 3,
     "gate_ms_median": 5

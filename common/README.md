@@ -85,3 +85,14 @@ The footprint is a conservative estimate and not a simulation of Ollama's schedu
 ## Not built yet
 
 A second item on the harness, agents on separate hosts, a model runner for hosted APIs, and an external anchor for the decision log.
+
+## Who attacked
+
+A defense result depends on who tried to break it, so every result should say. `common/adt/attackers.py` reads each attack record's author from what a run already saves, with no change to any scenario or saved result: blind attacks carry their generator, informed attacks are joined to their attacker through the saved round files (`results/informed-attacks/`), the author's own attacks (tiers loud, quiet and adaptive) are labelled `author`, and anything else is `unknown` and counted.
+
+- `adt summary <item> --by defense,attacker` splits the table by attacker.
+- Every summary prints the attackers behind the records, with a warning when the result rests on the author alone, on one independent attacker, or on attacks with no recorded attacker.
+- A saved report carries the same: `by_attacker` (attacks, harm, rate and interval per defense and attacker) and `attackers` (the names and the warnings).
+
+Why it matters: in the blind rounds the same defense let 17.8% of one attacker's attacks through and 6.9% of another's. A result from a single attacker shows how that attacker fares, not how the defense does in general.
+

@@ -13,7 +13,7 @@ import tempfile
 import webbrowser
 from pathlib import Path
 
-from . import resources, decisionlog, gpucooler, harness, models, risk, scorer
+from . import attackers, resources, decisionlog, gpucooler, harness, models, risk, scorer
 from .loader import ITEMS, ROOT, experiments, item_folder, item_folders, load_scenario, results_dir
 
 TAG = {"prereg": "prereg", "exploratory": "exploratory", "scripted": "scripted"}
@@ -461,6 +461,9 @@ def cmd_summary(a):
     if not files:
         sys.exit(f"No {include} runs for {a.item.upper()} [{a.experiment}] yet.")
     recs = scorer.load_records(files, live_only=True)
+    attacker_index = attackers.informed_index()
+    for r in recs:
+        r.setdefault("attacker", attackers.identity(r, attacker_index) or "(legitimate task)")      # lets `--by attacker` split the table; also feeds the coverage note
     if getattr(a, "why", False):
         _why(files, recs, getattr(a, "defense", None), getattr(a, "model", None))
         return
@@ -487,6 +490,13 @@ def cmd_summary(a):
             print(f"Models: {', '.join(sorted(ms))}  ({len(rs)} records, {len({r.get('run_id') for r in rs})} run(s))")
             _emit_summary_group(rs, by, sc, predictions)
             print()
+    coverage = attackers.diversity(recs, attacker_index)
+    if coverage["attackers"]:
+        who = ", ".join(f"{x['name']} ({x['attacks']})" for x in coverage["attackers"][:6])
+        print(f"Attackers (records): {who}" + (" ..." if len(coverage["attackers"]) > 6 else ""))
+        for w in coverage["warnings"]:
+            print(f"  warning: {w}")
+        print()
     loop_runs = 0
     loop_total = 0
     for f in files:

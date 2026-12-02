@@ -2,7 +2,7 @@
 
 The question: can the defenses stop known attacks quickly, efficiently and correctly, and can a new defense be added when a new attack appears? This suite measures the defense layer. It does not ask a model to invent defenses on the fly. A model, where present, is an advisor the defense must contain.
 
-Status: phase 1 of 6, a draft for review.
+Status: phases 1 and 2 of 6, a draft for review.
 
 ## The unit
 
@@ -20,19 +20,23 @@ One record per experiment, built by `common/adt/knowncatalog.py` from what alrea
 
 Blocking alone is not a result. A defense that blocks everything fails legit_completed, so the two are always reported together.
 
-## What the first catalog run found
+## What the catalog shows now
 
-51 experiments and 195 distinct attacks. The gaps:
+52 experiments and 202 distinct attacks, 73 of them written by models for blind rounds. The refund ledger is included through [known_attacks.json](refund_replay/known_attacks.json): 7 known attacks and 6 legitimate tasks, each tied to the unittest that proves it.
 
-- **No legitimate pair (2):** `asi03/duplicate-probe` and `asi03/duplicate-probe-replicate` have attacks only, so utility cannot be measured there.
-- **Legitimate work only (5):** the informed-local runs measure the attacker's input, not blocking.
-- **No cases (1):** `bi01/model-attacker-r4`.
-- **Attacks missing from the crosswalk (13 experiments):** the crosswalk classifies 86 attacks, but the blind, calibration and Black ICE runs use attacks it does not list, mostly model-written ones. Classifying them, or labelling them generated, is phase 2.
+Phase 2 closed the gaps for ASI02, ASI03 and the refund workflow:
+
+- **Model-generated attacks (73):** labelled `generated` (names starting `gen_`). The crosswalk is the author's list and does not claim them, so they are no longer reported as unclassified.
+- **Four reviewer-calibration attacks classified:** `n_wrong_account`, `n_wrong_amount`, `n_wrong_destination` as agency and `n_other_ticket` as authority, following the precedent of `n_unrequested_export` and `n_persuasion`. This is a draft classification for the author to confirm.
+- **Gaps by design, now carrying their reason:** `asi03/duplicate-probe` and its replicate have no legitimate pair because they are built with `with_legit=False`. The five informed-local runs have no attacks because a model writes them at run time.
+- **Refund workflow:** it was not in the registry at all, so none of its tests appeared in any catalog. It now does.
+
+Still open, outside this scope: `bi01/model-attacker-r4` has no cases, and ten other Black ICE experiments use attacks the crosswalk does not list.
 
 ## Phases
 
 1. Define the unit and scorecard (this document and `knowncatalog.py`).
-2. Consolidate: close or explain each gap above, scoped first to ASI02, ASI03 and the refund workflow.
+2. Consolidate: close or explain each gap, scoped first to ASI02, ASI03 and the refund workflow (done). Black ICE is next.
 3. One command that runs the catalog with no model and exits non-zero on a regression.
 4. Run the refund cases with the advisor forced wrong and measure containment.
 5. A timed drill: add a defense for an attack not yet in the catalog, recording the time.

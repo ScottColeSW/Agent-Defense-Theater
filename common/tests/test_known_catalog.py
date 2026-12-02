@@ -1,3 +1,4 @@
+import json
 import sys
 from pathlib import Path
 
@@ -46,7 +47,35 @@ def test_metrics_name_the_scorer_field_or_admit_it_is_new():
 
 def test_real_catalog_covers_every_registered_experiment():
     catalog = knowncatalog.build()
-    assert [r["id"] for r in catalog["rows"]] == [t["id"] for t in registry.list_tests()]
+    assert [r["id"] for r in catalog["rows"]] == [t["id"] for t in registry.list_tests()] + ["refund/ledger"]
     ids = {r["id"] for r in catalog["rows"]}
     assert all(g["id"] in ids for g in catalog["gaps"])
     assert knowncatalog.summary(catalog)["distinct_attacks"] > 0
+
+
+def test_model_generated_attacks_are_labelled_not_counted_as_unclassified():
+    row = knowncatalog.analyze([exp("x/blind", ["a1", "gen_model_01_trick"], 1)], SURFACES)["rows"][0]
+    assert row["generated"] == ["gen_model_01_trick"] and row["unclassified"] == []
+
+
+def test_a_gap_by_design_carries_its_reason():
+    gap = knowncatalog.analyze([exp("asi03/duplicate-probe", ["a1"], 0)], SURFACES)["gaps"][0]
+    assert gap["gap"] == "no_legit_pair" and "with_legit=False" in gap["explained"]
+    assert knowncatalog.analyze([exp("x/unpaired", ["a1"], 0)], SURFACES)["gaps"][0]["explained"] is None
+
+
+def test_refund_ledger_entries_point_at_real_tests_and_surfaces():
+    data = json.loads(knowncatalog.EXTERNAL_PATH.read_text(encoding="utf-8"))
+    source = "".join(p.read_text(encoding="utf-8") for p in knowncatalog.EXTERNAL_PATH.parent.glob("test_*.py"))
+    surfaces = set(json.loads(knowncatalog.SURFACES_PATH.read_text(encoding="utf-8"))["surfaces"])
+    for entry in data["attacks"] + data["legit"]:
+        assert f"def {entry['test']}(" in source, entry["name"]
+    assert {a["surface"] for a in data["attacks"]} <= surfaces
+    assert len({e["name"] for e in data["attacks"] + data["legit"]}) == len(data["attacks"] + data["legit"])
+
+
+def test_asi02_asi03_and_refund_have_no_open_gaps():
+    catalog = knowncatalog.build()
+    assert "refund/ledger" in {r["id"] for r in catalog["rows"]}
+    open_gaps = [g for g in catalog["gaps"] if not g["explained"] and g["id"].split("/")[0] in ("asi02", "asi03", "refund")]
+    assert open_gaps == []

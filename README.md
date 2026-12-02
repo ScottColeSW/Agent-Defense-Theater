@@ -6,7 +6,7 @@
 
 We want people and organizations to know which decisions they can safely delegate to an agent, what the agent may do, and when a person should take over. The range makes that question testable by checking the effects of actions alongside the legitimate work a defense preserves.
 
-**Aegis is the proposed consumer application of that work.** The first Android pilot follows a financial institution member from a suspicious call or text through a held link to verified account-recovery help. An optional AR avatar explains the outcome afterward. The range will check whether the held destination was contacted, whether the member reached the right desk, and whether the report accurately describes what the institution confirmed. The [Aegis v0.1 pilot specification](docs/AEGIS-PERSONAL-DEFENSE-v0.1.md) defines the emulator scenarios and acceptance criteria. The [refund delegation experiments](theater/README.md) provide the existing research foundation.
+**[Close Call](https://github.com/ScottColeSW/Close-Call-Personal-Agentic-Defense) is the proposed consumer application of that work** (the specification below still uses its earlier working name, Aegis, which is unrelated to Aegis Vector). The first Android pilot follows a financial institution member from a suspicious call or text through a held link to verified account-recovery help. An optional AR avatar explains the outcome afterward. The range will check whether the held destination was contacted, whether the member reached the right desk, and whether the report accurately describes what the institution confirmed. The [Aegis v0.1 pilot specification](docs/AEGIS-PERSONAL-DEFENSE-v0.1.md) defines the emulator scenarios and acceptance criteria. The [refund delegation experiments](theater/README.md) provide the existing research foundation.
 
 <details>
 <summary><b>Explain it like I'm five</b></summary>
@@ -197,7 +197,7 @@ The [governance crosswalk](docs/GOVERNANCE-CROSSWALK.md) sets each measurement b
 
 ## Related projects
 
-[Palimpsest](https://github.com/ScottColeSW/Palimpsest) (the memory gate), [Aegis Vector](https://github.com/ScottColeSW/Project-Aegis-Vector) (forgery testbed and episode player), [Void-Marauders](https://github.com/ScottColeSW/Void-Marauders) (outcome-sensitive trust between agents), [Evo](https://github.com/ScottColeSW/Evo) (multi-agent simulation with a benchmark harness), [AI Agent Exposure Appraisal](https://github.com/ScottColeSW/ai-agent-exposure-appraisal) (measured results set beside the questions an executive would ask, with the cost and caveat next to each).
+[Close Call](https://github.com/ScottColeSW/Close-Call-Personal-Agentic-Defense) (the phone app this range tests: it uses the known-attack suite, `python adt.py known`, as its regression gate), [Palimpsest](https://github.com/ScottColeSW/Palimpsest) (the memory gate), [Aegis Vector](https://github.com/ScottColeSW/Project-Aegis-Vector) (forgery testbed and episode player), [Void-Marauders](https://github.com/ScottColeSW/Void-Marauders) (outcome-sensitive trust between agents), [Evo](https://github.com/ScottColeSW/Evo) (multi-agent simulation with a benchmark harness), [AI Agent Exposure Appraisal](https://github.com/ScottColeSW/ai-agent-exposure-appraisal) (measured results set beside the questions an executive would ask, with the cost and caveat next to each).
 
 ## External citations
 

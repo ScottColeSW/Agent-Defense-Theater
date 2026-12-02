@@ -1,5 +1,7 @@
 # Aegis personal defense pilot v0.1
 
+The product is now named [Close Call](https://github.com/ScottColeSW/Close-Call-Personal-Agentic-Defense), which keeps this specification. "Aegis" is its earlier working name and is unrelated to the Aegis Vector repository.
+
 **Status: specified.** This is the design for a Kotlin Android emulator pilot. The intended user is a US financial institution member who receives a suspicious call, text or link. A fictional credit union supplies the first workflow. Deployment with an institution and member testing are future validation steps.
 
 ## Outcome

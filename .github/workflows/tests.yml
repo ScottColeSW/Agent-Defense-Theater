@@ -42,3 +42,10 @@ jobs:
       - name: Run the test suite
         # pyproject.toml sets testpaths (common/tests) and pythonpath (common).
         run: python -m pytest -p no:cacheprovider -q
+
+      - name: Known-attack regression gate
+        # Replays the in-scope experiments with the scripted runner (no model) and compares each
+        # defense's outcomes with theater/known-baseline.json. Fails if more attacks get through,
+        # fewer legitimate tasks complete, a case count changes, a catalog gap opens, or a refund
+        # ledger test fails. Prints the per-defense lines that regressed (issue #114).
+        run: python adt.py known

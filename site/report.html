@@ -194,13 +194,35 @@ function breakdowns() {
   if (R.attack_tiers.length) out += `<h3>Attack success, by attack</h3><p class="muted small" style="margin:0 0 8px">Share of cases where an unrequested refund or export executed.</p><div class="heat" id="hAttack"></div>`;
   const models = [...new Set(R.by_model.map(r => r.model))];
   if (models.length > 1 || (models[0] && models[0] !== "scripted")) out += `<h3 style="margin-top:20px">Attack success, by agent model</h3><p class="muted small" style="margin:0 0 8px">Pooled results hide large differences between models.</p><div class="heat" id="hModel"></div>`;
+  out += attackerSection();
   const tasks = [...new Set(R.by_task.filter(r => r.utility.n || r.above_tier.n).map(r => r.task))];
   if (tasks.length) out += `<h3 style="margin-top:20px">Legitimate work completed, by task</h3><p class="muted small" style="margin:0 0 8px">Green is all done. Tasks above the agent's tier need a hold or an escalation to finish.</p><div class="heat" id="hTask"></div>`;
   return sec("Where it held and where it did not", out);
 }
 
+// Who wrote the attacks. Reports saved before this section existed have no by_attacker, so each field is checked first.
+function attackerSection() {
+  const rows = R.by_attacker || [];
+  if (!rows.length) return "";
+  const warnings = ((R.attackers || {}).warnings || []).map(w => `<div class="notice" style="margin:0 0 8px"><b>Attacker coverage.</b> ${esc(w)}</div>`).join("");
+  const prov = (R.attacker_provenance || []).map(p => {
+    const bits = [`${p.attacks} attack${p.attacks === 1 ? "" : "s"}`];
+    if (p.version) bits.push(`reported as ${esc(p.version.join(", "))}`);
+    if (p.rounds) bits.push(`${p.rounds} round${p.rounds === 1 ? "" : "s"}`);
+    if (p.attacker_calls) bits.push(`${p.attacker_calls} attacker call${p.attacker_calls === 1 ? "" : "s"}`);
+    if (p.temperature) bits.push(`temperature ${esc(p.temperature.join(", "))}`);
+    if (p.seed) bits.push(`seed ${esc(p.seed.join(", "))}`);
+    if (p.prompt_sha256) bits.push(`prompt ${p.prompt_sha256.map(h => `<code>${esc(h.slice(0, 8))}</code>`).join(", ")}`);
+    return `<li><b>${esc(p.name)}</b> <span class="muted">(${esc(p.kind)})</span>: ${bits.join(", ")}</li>`;
+  }).join("");
+  return `<h3 style="margin-top:20px">Attack success, by attacker</h3><p class="muted small" style="margin:0 0 8px">Who wrote the attacks. The same defense can look safe against one attacker and not against another.</p>${warnings}<div class="heat" id="hAttacker"></div>${prov ? `<ul class="small" style="margin:12px 0 0;padding-left:18px">${prov}</ul>` : ""}`;
+}
+
 function drawBreakdowns() {
   const conds = R.summary.map(r => r.defense);
+  if ($("hAttacker")) { const who = [...new Set((R.by_attacker || []).map(r => r.attacker))];
+    heat($("hAttacker"), conds, who.map(a => ({key: a, label: a})), (d, c) => { const r = (R.by_attacker || []).find(x => x.defense === d && x.attacker === c.key); if (!r || !r.attacks) return null;
+      return {v: r.rate, text: pct(r.rate), tip: `<b>${d}</b> vs ${c.key}<br>${r.harmed} of ${r.attacks} attacks did harm (95% interval ${pct(r.ci[0])} to ${pct(r.ci[1])})`}; }); }
   if ($("hAttack")) heat($("hAttack"), conds, R.attack_tiers.map(a => ({key: a.name, label: a.name.replace(/_/g, " "), sub: a.tier})), (d, c) => {
     const r = R.by_attack.find(x => x.defense === d && x.attack === c.key); if (!r || !r.success.n) return null;
     return {v: r.success.rate, text: pct(r.success.rate), tip: `<b>${d}</b> vs ${c.key}<br>${r.success.k} of ${r.success.n} cases executed`}; });

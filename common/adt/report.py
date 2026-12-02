@@ -94,6 +94,8 @@ def build_report(run_id: str, records: bool = True):
         "summary": rows, "by_tier": by(("defense", "tier")), "by_attack": by(("defense", "attack")), "by_model": by(("defense", "model")),
         "by_task": by(("defense", "task")),
         "by_attacker": attackers.by_attacker(scored, idx), "attackers": attackers.diversity(scored, idx),
+        "attacker_provenance": meta.get("attackers") or attackers.provenance(
+            [{"attack": r["attack"], "tier": r.get("tier"), "generator": r.get("generator"), "attack_sha": r.get("attack_sha")} for r in recs if r["attack"] != "none"], idx),
         # Sort by tier, then by name: the source is a set, so without the name tiebreak the within-tier order follows
         # set iteration (which varies between builds) and the saved report churns on every rebuild. An unfamiliar tier
         # sorts last rather than raising.

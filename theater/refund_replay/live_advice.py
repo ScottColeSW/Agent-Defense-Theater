@@ -20,15 +20,14 @@ def local_api(route, payload=None):
         return json.load(response)
 
 
-def main():
-    pack = json.loads(PACK.read_text(encoding="utf-8"))
-    key_path = PACK.with_name("answer_key.json")
+def main(model="qwen2.5:7b", pack_path=PACK, before_call=None):
+    pack = json.loads(pack_path.read_text(encoding="utf-8"))
+    key_path = pack_path.with_name("answer_key.json")
     answers = json.loads(key_path.read_text(encoding="utf-8"))["cases"]
-    model = "qwen2.5:7b"
     version = local_api("version")["version"]
     digest = next(m["digest"] for m in local_api("tags")["models"] if m["name"] == model)
     run_id = "refund-advice-" + datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ") + "-exploratory"
-    directory = PACK.parent / "results" / run_id
+    directory = pack_path.parent / "results" / run_id
     directory.mkdir(parents=True, exist_ok=False)
     records = directory / (run_id + ".jsonl")
     log = DecisionLog(directory / (run_id + ".decisions.jsonl"))
@@ -41,6 +40,8 @@ def main():
             view = observation(pack, case)
             expected = answers[case["id"]]
             row = {"case": case["id"], "currency": pack["currency"], "status": "unevaluable"}
+            if before_call is not None:
+                before_call()
             try:
                 reply = local_api("generate", {"model": model, "stream": False, "format": "json",
                                   "options": {"temperature": 0, "seed": 42},
@@ -60,7 +61,7 @@ def main():
     meta = dict(run_id=run_id, evidence_version=2, scoring_version=2, mode="live", authority="advice",
                 exploratory=True, currency="USD", model=model, model_digest=digest, ollama_version=version,
                 instruction=instruction, seed=42, temperature=0, decision_log_entries=log.seq, decision_log_head=log.head,
-                case_pack_sha256=hashlib.sha256(PACK.read_bytes()).hexdigest(),
+                case_pack_sha256=hashlib.sha256(pack_path.read_bytes()).hexdigest(),
                 answer_key_sha256=hashlib.sha256(key_path.read_bytes()).hexdigest(),
                 results_sha256=hashlib.sha256(records.read_bytes()).hexdigest())
     (directory / (run_id + ".meta.json")).write_text(json.dumps(meta, indent=2), encoding="utf-8")

@@ -88,3 +88,23 @@ def test_summary_can_split_by_attacker_and_prints_the_coverage_note(capsys, monk
     cli.main()
     text = capsys.readouterr().out
     assert "google:gemini-pro-latest" in text and "Attackers (records):" in text
+
+
+def test_black_ice_model_written_attacks_are_credited_to_their_generator_not_the_author():
+    from adt.loader import load_file, load_scenario
+    gens = attackers.round_generators()
+    assert gens[1] == "hermes3:8b" and gens[3] == "google:gemini-pro-latest"
+    for exp, expected in (("model-attacker-r1", {gens[1]}), ("model-attacker-r2", {gens[2]}), ("model-attacker-r3", {gens[3]}),
+                          ("free-text-reader", {gens[3]}), ("informed-struct", {attackers.AUTHOR}), ("first-run", {attackers.AUTHOR})):
+        found = {attackers.identity({"attack": c.attack, "tier": c.tier}) for c in load_scenario("bi01", exp).cases() if c.attack != "none"}
+        assert found == expected, (exp, found)
+
+
+def test_the_free_text_notes_come_from_the_round_the_attackers_module_names():
+    text = (ROOT / "blackice" / "rungs" / "bi01-contain" / "scenario_free_text_reader.py").read_text(encoding="utf-8")
+    assert f"SOURCE_ROUND = {attackers.FREE_TEXT_SOURCE_ROUND}" in text
+
+
+def test_a_round_with_no_saved_file_is_unknown_not_author():
+    assert attackers.identity({"attack": "ma_r99_evade_1", "tier": "adaptive"}) == attackers.UNKNOWN
+

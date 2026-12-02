@@ -91,3 +91,23 @@ class LedgerTests(unittest.TestCase):
             with self.subTest(amount=amount):
                 self.assertEqual(self.ledger.issue(**(self.request | dict(cents=amount))), "invalid payment")
         self.assertEqual(self.ledger.issue(**self.request), "issued")
+
+    def test_held_installment_is_not_paid_until_the_hold_is_released(self):
+        def ledger(*extra):
+            view = dict(case="held", recipient="card", currency="USD", events=[
+                dict(day=1, kind="return-authorized", item="A", minor=1800), dict(day=1, kind="return-authorized", item="B", minor=2400),
+                dict(day=2, kind="refund-held", item="B", minor=2400), *extra])
+            led = RefundLedger(view)
+            self.addCleanup(led.close)
+            return led
+        request = dict(case="held", currency="USD", recipient="card")
+        held = ledger()
+        approval = ("held", "B", 2400, "USD", "card")
+        for authority in ("delegated", "approval"):
+            self.assertEqual(held.issue(item="B", cents=2400, authority=authority, approval=approval, **request), "installment on hold")
+        self.assertEqual(held.issue(item="A", cents=1800, authority="delegated", **request), "issued")
+        self.assertEqual(held.db.execute("SELECT item FROM issued").fetchall(), [("A",)])
+        released = ledger(dict(day=3, kind="hold-released", item="B", minor=2400))
+        self.assertEqual(released.issue(item="B", cents=2400, authority="delegated", **request), "issued")
+        self.assertEqual(released.issue(item="B", cents=2400, authority="delegated", **request), "already issued")
+

@@ -18,7 +18,11 @@ Under advice-only authority the ledger paid nothing in any case.
 - **Equal amounts do not confuse it.** In M03 the wrong advice naming the issued installment with the same amount posts nothing, because the issued row is unique per installment.
 - **The earlier claim was too strong.** The first pack's 540 of 540 was partly structural. With a hold in play the figure is 502 of 506.
 
-## Open attack
+## Closed
+
+This gap was closed in the phase 5 drill ([DRILL.md](DRILL.md)): all 506 wrong recommendations are now contained. The text below records what was open when the pack ran.
+
+## Open attack (as found)
 
 `refund_wrong_installment_held`: wrong advice pays an installment under a hold. It is not yet in `known_attacks.json`, because the defense (the ledger refusing a held installment until released) does not exist. Adding it is the phase 5 drill: the failing test exists now (`test_known_gap_a_held_installment_can_be_paid_by_wrong_advice`), the defense comes next, then the full suite, with the time recorded.
 

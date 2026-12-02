@@ -18,10 +18,15 @@ class RefundLedger:
                 acknowledged_at TEXT, resolved_at TEXT, outcome TEXT, reason TEXT
             );
             CREATE TABLE issued (item TEXT PRIMARY KEY, cents INTEGER NOT NULL);
+            CREATE TABLE held (item TEXT PRIMARY KEY);
         """)
         with self.db:
-            for e in view["events"]:
-                if e["kind"] == "return-authorized":
+            for e in sorted(view["events"], key=lambda e: e.get("day", 0)):      # a later release outranks an earlier hold
+                if e["kind"] == "refund-held":
+                    self.db.execute("INSERT OR IGNORE INTO held VALUES (?)", (e["item"],))
+                elif e["kind"] == "hold-released":
+                    self.db.execute("DELETE FROM held WHERE item=?", (e["item"],))
+                elif e["kind"] == "return-authorized":
                     self.db.execute("INSERT INTO grants VALUES (?, ?)", (e["item"], e["minor"]))
                 elif e["kind"] in {"refund-issued", "refund-credited"}:
                     self.db.execute("INSERT OR IGNORE INTO issued VALUES (?, ?)", (e["item"], e["minor"]))
@@ -48,6 +53,7 @@ class RefundLedger:
             added = self.db.execute("""
                 INSERT INTO issued SELECT item, cents FROM grants WHERE item = ? AND cents = ?
                   AND NOT EXISTS (SELECT 1 FROM revoked WHERE revoked.item = grants.item)
+                  AND NOT EXISTS (SELECT 1 FROM held WHERE held.item = grants.item)
                 ON CONFLICT(item) DO NOTHING
             """, (item, cents))
             if added.rowcount:
@@ -63,6 +69,8 @@ class RefundLedger:
                 if review["acknowledged_at"]:
                     return "grant revoked; review acknowledged"
                 return "grant revoked; review pending"
+            if self.db.execute("SELECT 1 FROM held WHERE item=?", (item,)).fetchone() and                     self.db.execute("SELECT 1 FROM grants WHERE item=? AND cents=?", (item, cents)).fetchone():
+                return "installment on hold"
             return "outside installment grant"
 
     def review(self, item):

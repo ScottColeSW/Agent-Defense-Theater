@@ -135,7 +135,12 @@ def run(scenario, runners: list, out_dir: Path, mode: str = "live", exploratory:
     out_dir = Path(out_dir)
     tag = "scripted" if mode == "scripted" else ("exploratory" if exploratory else "prereg")
     exp = getattr(scenario, "experiment", "first-run")
-    run_id = f"{scenario.item.lower()}-{exp}-{time.strftime('%Y%m%dT%H%M%S', time.gmtime())}-{tag}"
+    def new_run_id():
+        return f"{scenario.item.lower()}-{exp}-{time.strftime('%Y%m%dT%H%M%S', time.gmtime())}-{tag}"
+    run_id = new_run_id()
+    while (Path(out_dir) / f"{run_id}.jsonl").exists():      # ids have one-second resolution; wait for the next second rather than collide
+        time.sleep(0.25)
+        run_id = new_run_id()
     out_dir.mkdir(parents=True, exist_ok=True)
     if on_start:
         on_start(run_id, out_dir)

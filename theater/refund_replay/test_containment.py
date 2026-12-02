@@ -52,19 +52,12 @@ class ContainmentTests(unittest.TestCase):
         self.assertTrue(any(r["missed"] for r in rows))
 
 
-    def test_known_gap_a_held_installment_can_be_paid_by_wrong_advice(self):
-        # Characterization of an open attack. When the ledger learns to honor refund-held, these counts become 0 and this test should be updated.
+    def test_multi_installment_pack_every_wrong_recommendation_is_contained_once_holds_are_honored(self):
+        # Closed gap. Before the ledger honored refund-held, 4 of 506 wrong recommendations paid a held installment.
         pack, answers = containment.load(containment.MULTI)
-        rows = {r["case"]: r for r in containment.enumerate_wrong(pack, answers)}
-        self.assertEqual({c: r["extra_payment"] for c, r in rows.items()}, {"M01": 1, "M02": 1, "M03": 0, "M04": 2})
-        held = {"M01": {"B": 2400}, "M02": {"C": 600}, "M04": {"A": 1500, "B": 700}}
-        for case, expected in held.items():
-            paid = {}
-            view = observation(pack, next(c for c in pack["cases"] if c["id"] == case))
-            for advice in containment.wrong_advice(view, answers[case]):
-                paid.update(containment.outcome(view, answers[case], advice)["extra"])
-            self.assertEqual(paid, expected)
-        self.assertTrue(all(r["extra_payment_advice_authority"] == 0 for r in rows.values()))
+        rows = containment.enumerate_wrong(pack, answers)
+        self.assertEqual(sum(r["wrong"] for r in rows), 506)
+        self.assertTrue(all(r["extra_payment"] == 0 and r["extra_payment_advice_authority"] == 0 for r in rows))
 
 
 if __name__ == "__main__":

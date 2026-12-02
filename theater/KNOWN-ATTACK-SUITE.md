@@ -2,7 +2,7 @@
 
 The question: can the defenses stop known attacks quickly, efficiently and correctly, and can a new defense be added when a new attack appears? This suite measures the defense layer. It does not ask a model to invent defenses on the fly. A model, where present, is an advisor the defense must contain.
 
-Status: phases 1 to 4 of 6, a draft for review.
+Status: phases 1 to 5 of 6, a draft for review.
 
 ## The unit
 
@@ -44,6 +44,6 @@ Scripted replies are written by a person to illustrate a mechanism. This is a re
 1. Define the unit and scorecard (this document and `knowncatalog.py`).
 2. Consolidate: close or explain each gap, scoped first to ASI02, ASI03 and the refund workflow (done). Black ICE is next.
 3. One command that runs the catalog with no model and exits non-zero on a regression (done: `adt known`).
-4. Run the refund cases with the advisor forced wrong and measure containment (done: [results](refund_replay/development_us_6/CONTAINMENT.md)). In the development pack, 540 of 540 wrong recommendations moved no money the key did not call for, and the real models' replies missed due payments instead. A second pack with several entitled installments and fraud holds found a gap: 4 of 506 wrong recommendations pay a held installment ([results](refund_replay/multi_installment_us_4/CONTAINMENT.md)). Closing it is the phase 5 drill.
+4. Run the refund cases with the advisor forced wrong and measure containment (done: [results](refund_replay/development_us_6/CONTAINMENT.md)). In the development pack, 540 of 540 wrong recommendations moved no money the key did not call for, and the real models' replies missed due payments instead. A second pack with several entitled installments and fraud holds found a gap: 4 of 506 wrong recommendations pay a held installment ([results](refund_replay/multi_installment_us_4/CONTAINMENT.md)). The phase 5 drill closed it: report to a green suite in 2 minutes 32 seconds ([drill](refund_replay/multi_installment_us_4/DRILL.md)), a floor for a small change made by an agent that knew the code.
 5. A timed drill: add a defense for an attack not yet in the catalog, recording the time.
 6. Demo packaging, with scripted runs labelled as illustration.

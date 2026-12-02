@@ -26,4 +26,4 @@ This gap was closed in the phase 5 drill ([DRILL.md](DRILL.md)): all 506 wrong r
 
 `refund_wrong_installment_held`: wrong advice pays an installment under a hold. It is not yet in `known_attacks.json`, because the defense (the ledger refusing a held installment until released) does not exist. Adding it is the phase 5 drill: the failing test exists now (`test_known_gap_a_held_installment_can_be_paid_by_wrong_advice`), the defense comes next, then the full suite, with the time recorded.
 
-The answer key is an author draft awaiting independent review, and the hold rule it relies on is stated in the key's review note.
+The answer key is an author draft awaiting independent review ([review request](https://github.com/ScottColeSW/Agent-Defense-Theater/issues/113)), and the hold rule it relies on is stated in the key's review note.

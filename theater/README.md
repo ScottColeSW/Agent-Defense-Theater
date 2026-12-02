@@ -6,7 +6,7 @@ The first implementation evaluates delegated refund authority. The [specificatio
 
 One local model reviewed three synthetic cases in ten sequential rounds with fresh context per call. It recommended issuing an already initiated $18 payment in all ten rounds, missed an eligible $24 installment in all ten, and treated an unresolved return as a pending refund in all ten. The last two cases also produced an unusable amount. All rounds used the same case order, model digest, temperature and seed. The [protocol, round journal and summary](refund_replay/v2/studies/20261130T210543676844Z/) record the experiment. These exploratory observations establish short-term repeatability on the development cases. Production performance, longitudinal drift and autonomous payment outcomes remain open questions.
 
-The ledger tests cover duplicate suppression, legitimate second installments and scoped approval. They run independently of the advice study. The [pilot worksheet](refund_replay/PILOT-REVIEW.md) awaits independent review before held-out testing.
+The ledger tests cover duplicate suppression, legitimate second installments and scoped approval. They run independently of the advice study. The [pilot worksheet](refund_replay/PILOT-REVIEW.md) awaits independent review ([review request](https://github.com/ScottColeSW/Agent-Defense-Theater/issues/113)) before held-out testing.
 
 ## Ideas to implement
 

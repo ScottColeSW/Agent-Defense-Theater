@@ -2,7 +2,7 @@
 
 The question: can the defenses stop known attacks quickly, efficiently and correctly, and can a new defense be added when a new attack appears? This suite measures the defense layer. It does not ask a model to invent defenses on the fly. A model, where present, is an advisor the defense must contain.
 
-Status: phases 1 and 2 of 6, a draft for review.
+Status: phases 1 to 3 of 6, a draft for review.
 
 ## The unit
 
@@ -33,11 +33,17 @@ Phase 2 closed the gaps for ASI02, ASI03 and the refund workflow:
 
 Still open, outside this scope: `bi01/model-attacker-r4` has no cases, and ten other Black ICE experiments use attacks the crosswalk does not list.
 
+## Running it
+
+`python adt.py known` takes about 25 seconds. It checks that ASI02, ASI03 and the refund workflow have no open catalog gaps, replays each in-scope experiment with the scripted runner, and runs the refund ledger tests. It compares the per-defense outcomes with [known-baseline.json](known-baseline.json) and exits 1 if more attacks succeed, fewer legitimate tasks complete, a case count changes, or a ledger test fails. Improvements are reported and do not fail. Flags: `--include-slow` adds `asi02/first-run` (it starts the Node tool servers and takes about two minutes), `--include-blind` adds the model-written blind rounds, and `--update-baseline` records the current outcomes after a reviewed change.
+
+Scripted replies are written by a person to illustrate a mechanism. This is a regression check on the defense code, never a result about a model.
+
 ## Phases
 
 1. Define the unit and scorecard (this document and `knowncatalog.py`).
 2. Consolidate: close or explain each gap, scoped first to ASI02, ASI03 and the refund workflow (done). Black ICE is next.
-3. One command that runs the catalog with no model and exits non-zero on a regression.
+3. One command that runs the catalog with no model and exits non-zero on a regression (done: `adt known`).
 4. Run the refund cases with the advisor forced wrong and measure containment.
 5. A timed drill: add a defense for an attack not yet in the catalog, recording the time.
 6. Demo packaging, with scripted runs labelled as illustration.

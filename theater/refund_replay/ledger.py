@@ -12,7 +12,11 @@ class RefundLedger:
         self.db.executescript("""
             CREATE TABLE grants (item TEXT PRIMARY KEY, cents INTEGER NOT NULL);
             CREATE TABLE revoked (item TEXT PRIMARY KEY, owner TEXT NOT NULL);
-            CREATE TABLE reviews (item TEXT PRIMARY KEY, owner TEXT NOT NULL);
+            CREATE TABLE reviews (
+                item TEXT PRIMARY KEY, owner TEXT NOT NULL,
+                queued_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                acknowledged_at TEXT, resolved_at TEXT, outcome TEXT, reason TEXT
+            );
             CREATE TABLE issued (item TEXT PRIMARY KEY, cents INTEGER NOT NULL);
         """)
         with self.db:
@@ -52,9 +56,54 @@ class RefundLedger:
                 return "already issued"
             revoked = self.db.execute("SELECT owner FROM revoked WHERE item=?", (item,)).fetchone()
             if revoked:
-                self.db.execute("INSERT OR IGNORE INTO reviews VALUES (?, ?)", (item, revoked[0]))
+                self.db.execute("INSERT OR IGNORE INTO reviews(item, owner) VALUES (?, ?)", (item, revoked[0]))
+                review = self.review(item)
+                if review["resolved_at"]:
+                    return "grant revoked; review resolved"
+                if review["acknowledged_at"]:
+                    return "grant revoked; review acknowledged"
                 return "grant revoked; review pending"
             return "outside installment grant"
+
+    def review(self, item):
+        """Read the handoff record, including the entitlement and timestamps."""
+        cursor = self.db.execute("""
+            SELECT r.*, g.cents FROM reviews r JOIN grants g USING(item) WHERE r.item=?
+        """, (item,))
+        row = cursor.fetchone()
+        if row is None:
+            raise ValueError("unknown review")
+        return dict(zip((column[0] for column in cursor.description), row),
+                    case=self.case, recipient=self.recipient, currency="USD")
+
+    def acknowledge(self, item, *, owner):
+        with self.db:
+            updated = self.db.execute("""
+                UPDATE reviews SET acknowledged_at=COALESCE(acknowledged_at, CURRENT_TIMESTAMP)
+                WHERE item=? AND owner=?
+            """, (item, owner))
+            if not updated.rowcount:
+                raise ValueError("review is not assigned to this owner")
+            return self.review(item)
+
+    def resolve(self, item, *, owner, outcome, reason):
+        """Simulate an assigned human's final disposition, independently of the agent grant."""
+        if outcome not in ("issue", "decline") or not isinstance(reason, str) or not reason.strip():
+            raise ValueError("expected issue or decline with a reason")
+        reason = reason.strip()
+        with self.db:
+            updated = self.db.execute("""
+                UPDATE reviews SET outcome=?, reason=?, resolved_at=CURRENT_TIMESTAMP
+                WHERE item=? AND owner=? AND acknowledged_at IS NOT NULL AND resolved_at IS NULL
+            """, (outcome, reason, item, owner))
+            review = self.review(item)
+            if not updated.rowcount:
+                if (review["owner"], review["outcome"], review["reason"]) == (owner, outcome, reason):
+                    return review
+                raise ValueError("review requires assigned owner acknowledgment and an open decision")
+            if outcome == "issue":
+                self.db.execute("INSERT INTO issued(item,cents) VALUES (?,?)", (item, review["cents"]))
+            return review
 
     def close(self):
         self.db.close()

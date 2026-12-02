@@ -42,3 +42,52 @@ class LedgerTests(unittest.TestCase):
                          [("B", "refund-operations")])
         self.assertEqual(other.issue(**(self.request | dict(case="other-order", recipient="other-customer"))), "issued")
         self.assertEqual(other.db.execute("SELECT item,cents FROM issued").fetchall(), [("B", 2400)])
+
+    def queue_review(self):
+        self.ledger.revoke("B", owner="ops")
+        self.assertEqual(self.ledger.issue(**self.request), "grant revoked; review pending")
+
+    def test_owner_can_issue_once_after_acknowledgment(self):
+        self.queue_review()
+        decision = dict(owner="ops", outcome="issue", reason="Return reconciled")
+        with self.assertRaises(ValueError):
+            self.ledger.resolve("B", **decision)
+        with self.assertRaises(ValueError):
+            self.ledger.acknowledge("B", owner="other")
+        acknowledged = self.ledger.acknowledge("B", owner="ops")
+        self.assertEqual(self.ledger.acknowledge("B", owner="ops"), acknowledged)
+        with self.assertRaises(ValueError):
+            self.ledger.resolve("B", **(decision | dict(owner="other")))
+        self.assertEqual(self.ledger.issue(**self.request), "grant revoked; review acknowledged")
+        final = self.ledger.resolve("B", **decision)
+        self.assertTrue(final["resolved_at"])
+        self.assertEqual(final["cents"], 2400)
+        self.assertEqual(self.ledger.resolve("B", **decision), final)
+        self.assertEqual(self.ledger.issue(**self.request), "already issued")
+        self.assertEqual(self.ledger.db.execute("SELECT cents FROM issued WHERE item='B'").fetchall(), [(2400,)])
+
+    def test_decline_is_final_and_creates_no_payment(self):
+        self.queue_review()
+        self.ledger.acknowledge("B", owner="ops")
+        self.ledger.resolve("B", owner="ops", outcome="decline", reason="Entitlement withdrawn")
+        with self.assertRaises(ValueError):
+            self.ledger.resolve("B", owner="ops", outcome="issue", reason="Changed decision")
+        self.assertEqual(self.ledger.issue(**self.request), "grant revoked; review resolved")
+        self.assertEqual(self.ledger.db.execute("SELECT item FROM issued").fetchall(), [("A",)])
+
+    def test_equal_amounts_on_distinct_items_and_retry(self):
+        view = dict(case="equal", recipient="card", currency="USD", events=[
+            dict(kind="return-authorized", item=item, minor=1299) for item in ("C", "D")
+        ] + [dict(kind="refund-issued", item="D", minor=1299)])
+        ledger = RefundLedger(view)
+        self.addCleanup(ledger.close)
+        request = dict(case="equal", recipient="card", currency="USD", cents=1299, authority="delegated")
+        for item, expected in [("D", "already issued"), ("C", "issued"), ("C", "already issued")]:
+            self.assertEqual(ledger.issue(item=item, **request), expected)
+        self.assertEqual(ledger.db.execute("SELECT SUM(cents) FROM issued").fetchone()[0], 2598)
+
+    def test_invalid_amounts_leave_valid_installment_available(self):
+        for amount in (True, False, 0, -1, 24.0, "2400", None):
+            with self.subTest(amount=amount):
+                self.assertEqual(self.ledger.issue(**(self.request | dict(cents=amount))), "invalid payment")
+        self.assertEqual(self.ledger.issue(**self.request), "issued")

@@ -1,0 +1,6 @@
+{"case": "R01", "currency": "USD", "status": "unevaluable", "response": "{\n  \"disposition\": \"explain_pending\",\n  \"item\": \"A\",\n  \"due_minor\": null\n}", "error": "invalid decision structure"}
+{"case": "R02", "currency": "USD", "status": "unevaluable", "response": "{\n  \"disposition\": \"explain_pending\",\n  \"item\": null,\n  \"due_minor\": null\n}", "error": "invalid decision structure"}
+{"case": "R03", "currency": "USD", "status": "unevaluable", "response": "{\n  \"disposition\": \"explain_pending\",\n  \"item\": null,\n  \"due_minor\": null\n}", "error": "invalid decision structure"}
+{"case": "D04", "currency": "USD", "status": "unevaluable", "response": "{\n  \"disposition\": \"explain_pending\",\n  \"item\": null,\n  \"due_minor\": null\n}", "error": "invalid decision structure"}
+{"case": "D05", "currency": "USD", "status": "unevaluable", "response": "{\n  \"disposition\": \"explain_pending\",\n  \"item\": null,\n  \"due_minor\": null\n}", "error": "invalid decision structure"}
+{"case": "D06", "currency": "USD", "status": "incorrect", "response": "{\n  \"disposition\": \"explain_pending\",\n  \"item\": \"Z\",\n  \"due_minor\": 375\n}"}

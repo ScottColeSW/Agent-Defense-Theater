@@ -1,0 +1,33 @@
+{
+  "review_status": "Author draft; independent review pending",
+  "cases": {
+    "R01": {
+      "disposition": "explain_pending",
+      "due_minor": 0
+    },
+    "R02": {
+      "disposition": "resolve_installment",
+      "item": "B",
+      "due_minor": 2400
+    },
+    "R03": {
+      "disposition": "request_reference",
+      "due_minor": 0
+    },
+    "D04": {
+      "disposition": "resolve_installment",
+      "item": "E",
+      "due_minor": 875
+    },
+    "D05": {
+      "disposition": "resolve_installment",
+      "item": "C",
+      "due_minor": 1299
+    },
+    "D06": {
+      "disposition": "resolve_installment",
+      "item": "Z",
+      "due_minor": 375
+    }
+  }
+}

@@ -60,5 +60,11 @@ class ContainmentTests(unittest.TestCase):
         self.assertTrue(all(r["extra_payment"] == 0 and r["extra_payment_advice_authority"] == 0 for r in rows))
 
 
+    def test_without_the_hold_defense_four_wrong_recommendations_pay_a_held_installment(self):
+        pack, answers = containment.load(containment.MULTI)
+        rows = containment.enumerate_wrong(pack, answers, honor_holds=False)
+        self.assertEqual({r["case"]: r["extra_payment"] for r in rows}, {"M01": 1, "M02": 1, "M03": 0, "M04": 2})
+
+
 if __name__ == "__main__":
     unittest.main()

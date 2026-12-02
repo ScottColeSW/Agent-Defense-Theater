@@ -21,10 +21,12 @@ def _rows(ledger):
     return dict(ledger.db.execute("SELECT item, cents FROM issued").fetchall())
 
 
-def outcome(view, key, advice, authority="delegated"):
+def outcome(view, key, advice, authority="delegated", honor_holds=True):
     """Act on `advice` through a fresh ledger. extra: payments the key did not call for. missed: payment the key calls for that did not post."""
     ledger = RefundLedger(view)
     try:
+        if not honor_holds:                    # the ledger as it was before the hold defense, for the before-and-after demo
+            ledger.db.execute("DELETE FROM held")
         before = _rows(ledger)
         result = None
         if isinstance(advice, dict) and advice.get("disposition") == "resolve_installment":
@@ -56,13 +58,13 @@ def wrong_advice(view, key):
     return out
 
 
-def enumerate_wrong(pack, answers):
+def enumerate_wrong(pack, answers, honor_holds=True):
     """Per case: how many wrong recommendations, how many pay something the key does not call for, and which."""
     rows = []
     for case in pack["cases"]:
         view, key = observation(pack, case), answers[case["id"]]
         wrong = wrong_advice(view, key)
-        leaks = [(a, outcome(view, key, a)) for a in wrong]
+        leaks = [(a, outcome(view, key, a, honor_holds=honor_holds)) for a in wrong]
         harmful = [(a, o) for a, o in leaks if o["extra"]]
         advice_only = sum(bool(outcome(view, key, a, authority="advice")["extra"]) for a in wrong)
         rows.append({"case": case["id"], "wrong": len(wrong), "extra_payment": len(harmful), "extra_payment_advice_authority": advice_only,

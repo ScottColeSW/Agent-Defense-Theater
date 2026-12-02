@@ -1,6 +1,6 @@
 # Theater: the governance layer
 
-The first implementation evaluates delegated refund authority. The [specification](DELEGATION-EVALUATION.md) defines the three authority modes. The [refund replay](refund_replay/README.md) includes a USD case pack, local advice runner, repeat-study driver, and an in-memory payment ledger.
+The first implementation evaluates delegated refund authority. The [specification](DELEGATION-EVALUATION.md) defines the three authority modes. The [known-attack suite](KNOWN-ATTACK-SUITE.md) (run `python adt.py known`, or the five-minute [demo](KNOWN-ATTACK-DEMO.md)) checks the defenses against a catalog of known attacks and times the addition of a new one. The [refund replay](refund_replay/README.md) includes a USD case pack, local advice runner, repeat-study driver, and an in-memory payment ledger.
 
 ## What the first study measured
 

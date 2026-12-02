@@ -166,3 +166,24 @@ def test_summary_prints_the_provenance(capsys, monkeypatch):
     text = capsys.readouterr().out
     assert "Attacker provenance:" in text and "reported as gemini-3.1-pro-preview" in text
 
+
+def test_the_report_carries_attacker_provenance_for_the_page():
+    blind = sorted(glob.glob(str(RESULTS / "asi03-blind-*-prereg.jsonl")))
+    out = report.build_report(Path(blind[0]).stem, records=False)
+    prov = {p["name"]: p for p in out["attacker_provenance"]}
+    assert prov["google:gemini-pro-latest"]["version"] == ["gemini-3.1-pro-preview"]
+
+
+def test_committed_site_reports_for_attacker_runs_carry_the_new_sections():
+    reports = ROOT / "site" / "data" / "reports"
+    for stem in ("asi03-blind-20261016T153902-prereg", "asi03-informed-20261016T171813-prereg"):
+        data = json.loads((reports / f"{stem}.json").read_text(encoding="utf-8"))
+        assert data["by_attacker"] and data["attackers"]["attackers"] and data["attacker_provenance"], stem
+    informed = json.loads((reports / "asi03-informed-20261016T171813-prereg.json").read_text(encoding="utf-8"))
+    assert any("one independent attacker" in w for w in informed["attackers"]["warnings"])
+
+
+def test_the_report_page_guards_reports_saved_before_the_section_existed():
+    page = (ROOT / "site" / "report.html").read_text(encoding="utf-8")
+    assert "function attackerSection()" in page and "R.by_attacker || []" in page and "if (!rows.length) return" in page
+

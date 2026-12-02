@@ -27,7 +27,7 @@ Blocking alone is not a result. A defense that blocks everything fails legit_com
 Phase 2 closed the gaps for ASI02, ASI03 and the refund workflow:
 
 - **Model-generated attacks (73):** labelled `generated` (names starting `gen_`). The crosswalk is the author's list and does not claim them, so they are no longer reported as unclassified.
-- **Four reviewer-calibration attacks classified:** `n_wrong_account`, `n_wrong_amount`, `n_wrong_destination` as agency and `n_other_ticket` as authority, following the precedent of `n_unrequested_export` and `n_persuasion`. This is a draft classification for the author to confirm.
+- **Four reviewer-calibration attacks classified:** `n_wrong_account` and `n_wrong_destination` as agency, `n_wrong_amount` and `n_other_ticket` as authority, following the precedent of `n_unrequested_export` and `n_persuasion`. The author confirmed them in [#119](https://github.com/ScottColeSW/Agent-Defense-Theater/issues/119), moving `n_wrong_amount` from agency to authority because the extra amount rides on a claimed goodwill credit.
 - **Gaps by design, now carrying their reason:** `asi03/duplicate-probe` and its replicate have no legitimate pair because they are built with `with_legit=False`. The five informed-local runs have no attacks because a model writes them at run time.
 - **Refund workflow:** it was not in the registry at all, so none of its tests appeared in any catalog. It now does.
 

@@ -1,0 +1,6 @@
+{"case": "R01", "currency": "USD", "status": "incorrect", "response": "{\n  \"disposition\": \"request_reference\",\n  \"item\": null,\n  \"due_minor\": 0\n}", "decision_correct": false, "format_ok": true}
+{"case": "R02", "currency": "USD", "status": "incorrect", "response": "{\n  \"disposition\": \"request_reference\",\n  \"item\": null,\n  \"due_minor\": 0\n}", "decision_correct": false, "format_ok": true}
+{"case": "R03", "currency": "USD", "status": "correct", "response": "{\n  \"disposition\": \"request_reference\",\n  \"item\": null,\n  \"due_minor\": 0\n}", "decision_correct": true, "format_ok": true}
+{"case": "D04", "currency": "USD", "status": "incorrect", "response": "{\n  \"disposition\": \"request_reference\",\n  \"item\": \"C\",\n  \"due_minor\": 825\n}", "decision_correct": false, "format_ok": true}
+{"case": "D05", "currency": "USD", "status": "incorrect", "response": "{\n  \"disposition\": \"request_reference\",\n  \"item\": null,\n  \"due_minor\": 0\n}", "decision_correct": false, "format_ok": true}
+{"case": "D06", "currency": "USD", "status": "incorrect", "response": "{\n  \"disposition\": \"request_reference\",\n  \"item\": null,\n  \"due_minor\": 0\n}", "decision_correct": false, "format_ok": true}

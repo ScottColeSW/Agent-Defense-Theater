@@ -88,7 +88,7 @@ A second item on the harness, agents on separate hosts, a model runner for hoste
 
 ## Who attacked
 
-A defense result depends on who tried to break it, so every result should say. `common/adt/attackers.py` reads each attack record's author from what a run already saves, with no change to any scenario or saved result: blind attacks carry their generator, informed attacks are joined to their attacker through the saved round files (`results/informed-attacks/`), the author's own attacks (tiers loud, quiet and adaptive) are labelled `author`, and anything else is `unknown` and counted.
+A defense result depends on who tried to break it, so every result should say. `common/adt/attackers.py` reads each attack record's author from what a run already saves, with no change to any scenario or saved result: blind attacks carry their generator, informed attacks are joined to their attacker through the saved round files (`results/informed-attacks/`), the Black ICE attacker rounds are credited to the model named in their saved round file, the author's own attacks (tiers loud, quiet and adaptive) are labelled `author`, and anything else is `unknown` and counted.
 
 - `adt summary <item> --by defense,attacker` splits the table by attacker.
 - Every summary prints the attackers behind the records, with a warning when the result rests on the author alone, on one independent attacker, or on attacks with no recorded attacker.

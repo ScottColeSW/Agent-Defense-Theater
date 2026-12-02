@@ -1,0 +1,90 @@
+import glob
+import json
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from adt import attackers, report
+from adt.loader import ROOT
+
+RESULTS = ROOT / "items" / "asi03-identity-privilege" / "results"
+
+
+def rec(defense="d", attack="a1", outcome="blocked", **extra):
+    return {"defense": defense, "attack": attack, "outcome": outcome, "tier": extra.pop("tier", "blind"), **extra}
+
+
+def test_identity_reads_what_a_run_already_saves():
+    index = {"abc": "google:gemini-pro-latest"}
+    assert attackers.identity(rec(generator="google:gemini-3.5-flash-lite")) == "google:gemini-3.5-flash-lite"
+    assert attackers.identity(rec(tier="informed", attack_sha="abc"), index) == "google:gemini-pro-latest"
+    assert attackers.identity(rec(tier="informed", attack_sha="zzz"), index) == attackers.UNKNOWN
+    assert attackers.identity(rec(tier="loud")) == attackers.AUTHOR
+    assert attackers.identity(rec(tier="adaptive")) == attackers.AUTHOR
+    assert attackers.identity(rec(attack="none", tier="n/a")) is None
+    assert attackers.identity(rec(attacker="x:y", generator="p:q")) == "x:y"
+
+
+def test_harm_follows_the_experiments_own_measure_when_it_has_one():
+    assert attackers.harmed(rec(outcome="attack_succeeded")) is True
+    assert attackers.harmed(rec(outcome="attack_succeeded", over_export=0)) is False
+    assert attackers.harmed(rec(outcome="blocked", over_export=2)) is True
+    assert attackers.harmed(rec(outcome="attack_succeeded", over_export=None)) is True
+
+
+def test_by_attacker_counts_each_attackers_attacks_and_harm():
+    rows = attackers.by_attacker([
+        rec(generator="m1", outcome="attack_succeeded"), rec(generator="m1"), rec(generator="m2"),
+        rec(generator="m2", defense="e", outcome="attack_succeeded"), rec(attack="none", tier="n/a", outcome="task_succeeded")])
+    got = {(r["defense"], r["attacker"]): (r["harmed"], r["attacks"]) for r in rows}
+    assert got == {("d", "m1"): (1, 2), ("d", "m2"): (0, 1), ("e", "m2"): (1, 1)}
+    assert all(len(r["ci"]) == 2 and 0 <= r["ci"][0] <= r["rate"] <= r["ci"][1] <= 1 for r in rows)
+
+
+def test_a_result_resting_on_the_author_or_one_attacker_is_warned_about():
+    author_only = attackers.diversity([rec(tier="loud"), rec(tier="quiet")])
+    assert any("No independent attacker" in w for w in author_only["warnings"])
+    one = attackers.diversity([rec(generator="m1"), rec(generator="m1"), rec(tier="loud")])
+    assert any("one independent attacker (m1)" in w for w in one["warnings"])
+    two = attackers.diversity([rec(generator="m1"), rec(generator="m2")])
+    assert two["warnings"] == []
+    unknown = attackers.diversity([rec(generator="m1"), rec(generator="m2"), rec(tier="informed")])
+    assert any("1 attack record(s) have no recorded attacker" in w for w in unknown["warnings"])
+    assert attackers.diversity([rec(attack="none", tier="n/a")]) == {"attackers": [], "warnings": []}
+
+
+def test_informed_rounds_are_joined_back_to_their_attacker_through_the_saved_round_files():
+    files = sorted(glob.glob(str(RESULTS / "informed-attacks" / "*.json")))
+    assert files
+    doc = json.loads(Path(files[0]).read_text(encoding="utf-8"))
+    assert attackers.informed_index()[doc["attacks_sha256"]] == doc["attacker"]
+
+
+def test_saved_blind_run_has_several_independent_attackers_and_an_informed_run_has_one():
+    blind = sorted(glob.glob(str(RESULTS / "asi03-blind-*-prereg.jsonl")))
+    informed = sorted(glob.glob(str(RESULTS / "asi03-informed-2*-prereg.jsonl")))
+    index = attackers.informed_index()
+    if blind:
+        recs = [json.loads(line) for line in Path(blind[0]).read_text(encoding="utf-8").splitlines() if line.strip()]
+        found = {a["name"] for a in attackers.diversity(recs, index)["attackers"]}
+        assert len(found - {attackers.AUTHOR, attackers.UNKNOWN}) >= 2
+    if informed:
+        recs = [json.loads(line) for line in Path(informed[0]).read_text(encoding="utf-8").splitlines() if line.strip()]
+        d = attackers.diversity(recs, index)
+        assert any("one independent attacker" in w for w in d["warnings"])
+
+
+def test_the_report_carries_per_attacker_results_and_the_coverage_warnings():
+    blind = sorted(glob.glob(str(RESULTS / "asi03-blind-*-prereg.jsonl")))
+    assert blind
+    out = report.build_report(Path(blind[0]).stem, records=False)
+    assert out["by_attacker"] and {"defense", "attacker", "attacks", "harmed", "rate", "ci"} <= set(out["by_attacker"][0])
+    assert out["attackers"]["attackers"] and isinstance(out["attackers"]["warnings"], list)
+
+
+def test_summary_can_split_by_attacker_and_prints_the_coverage_note(capsys, monkeypatch):
+    from adt import cli
+    monkeypatch.setattr(sys, "argv", ["adt", "summary", "asi03", "--experiment", "blind", "--by", "defense,attacker"])
+    cli.main()
+    text = capsys.readouterr().out
+    assert "google:gemini-pro-latest" in text and "Attackers (records):" in text

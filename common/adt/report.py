@@ -3,7 +3,7 @@ import json
 import tempfile
 from pathlib import Path
 
-from . import decisionlog, glance, governance, scorer, tempo
+from . import attackers, decisionlog, glance, governance, scorer, tempo
 from .loader import experiments, item_folder, item_folders, load_scenario
 
 DEFAULT_LABELS = {"success": "Attack succeeded", "valid": "Valid work done", "success_axis": "attacks that got through (lower is better)",
@@ -77,6 +77,7 @@ def build_report(run_id: str, records: bool = True):
     reviews = [{"defense": e["saw"].get("defense"), "case": e["saw"].get("case"), "verdict": e["verdict"], "reason": e["reason"], "card": e["saw"].get("card", "")}
                for e in log if e["actor"].startswith("approver:")]
     by = lambda keys: _plain(scorer.summarize(scored, keys))
+    idx = attackers.informed_index()
     rows = by(("defense",))
     gpu_path = path.with_name(path.name.replace(".jsonl", ".gpu.json"))
     temps = [r["gpu_temp_c"] for r in recs if "gpu_temp_c" in r]
@@ -92,6 +93,7 @@ def build_report(run_id: str, records: bool = True):
                                            "matches_recorded": ver.head == meta.get("decision_log_head"), "reason": ver.reason, "first_bad": ver.first_bad},
         "summary": rows, "by_tier": by(("defense", "tier")), "by_attack": by(("defense", "attack")), "by_model": by(("defense", "model")),
         "by_task": by(("defense", "task")),
+        "by_attacker": attackers.by_attacker(scored, idx), "attackers": attackers.diversity(scored, idx),
         # Sort by tier, then by name: the source is a set, so without the name tiebreak the within-tier order follows
         # set iteration (which varies between builds) and the saved report churns on every rebuild. An unfamiliar tier
         # sorts last rather than raising.

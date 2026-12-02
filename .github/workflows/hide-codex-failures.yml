@@ -1,0 +1,32 @@
+name: hide-codex-failures
+
+# The Codex review bot cannot finish reviews while its usage limit is reached, and it posts two comments on every
+# pull request: a "Failed" review summary and a usage-limit notice. This hides just those two comments as outdated.
+# It touches no other comment, needs no checkout, and runs from the default branch (issue_comment always does).
+# To stop the bot at the source, change its trigger or its installation in the Codex and GitHub settings.
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  issues: write
+  pull-requests: write
+
+jobs:
+  hide:
+    if: >-
+      github.event.issue.pull_request &&
+      github.event.comment.user.login == 'chatgpt-codex-connector[bot]' &&
+      (contains(github.event.comment.body, 'usage limits for code reviews') ||
+       (contains(github.event.comment.body, 'Codex Review Summary') && contains(github.event.comment.body, 'Failed')))
+    runs-on: ubuntu-latest
+    steps:
+      - name: Hide the comment as outdated
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NODE_ID: ${{ github.event.comment.node_id }}
+        run: >-
+          gh api graphql
+          -f query='mutation($id: ID!) { minimizeComment(input: {subjectId: $id, classifier: OUTDATED}) { minimizedComment { isMinimized } } }'
+          -f id="$NODE_ID"

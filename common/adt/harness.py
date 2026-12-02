@@ -227,13 +227,19 @@ def run(scenario, runners: list, out_dir: Path, mode: str = "live", exploratory:
                     raise RunCancelled()
                 if progress and (i % 25 == 0 or i == len(pairs)):
                     progress(f"  {runner.name}: {i}/{len(pairs)} ({n}/{total} records)")
+    try:        # who wrote the attacks, and what is known about how (issue 133); a failure here must never lose a run
+        from . import attackers
+        attacker_info = attackers.provenance([dict(attack=c.attack, tier=c.tier, generator=c.data.get("generator"), attack_sha=c.data.get("attack_sha"))
+                                              for c in cases if c.kind == "attack"])
+    except Exception:
+        attacker_info = []
     meta = {"evidence_version": 2, "scoring_version": 2, "results_sha256": hashlib.sha256(rec_path.read_bytes()).hexdigest(),
             "run_id": run_id, "item": scenario.item, "experiment": exp, "mode": mode, "exploratory": exploratory, "models": [r.name for r in runners],
             "defenses": [d.name for d in defs], "cases": len(cases), "records": n, "seconds": round(time.time() - t_start, 1),
             "decision_log_head": log.head, "decision_log_entries": log.seq, "hardware_note": HARDWARE_NOTE, **info,
             "gpu": gpucooler.active.stats() if gpucooler.active else None, "model_info": _model_info(runners, scenario),
             "ollama_version": ollama_version() if mode == "live" else None,      # issue 11: pin the server version; null on scripted/unreachable
-            "started": now()}
+            "started": now(), "attackers": attacker_info}
     if detector is not None:
         meta["loop_detect"] = True
         meta["loop_alerts"] = len(loop_alerts)

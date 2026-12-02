@@ -453,6 +453,40 @@ def _why(files, recs, defense_filter=None, model_filter=None):
           "design) are not listed. A reviewer verdict comes from the decision log, joined by defense and case.")
 
 
+def _provenance_lines(files, recs, index) -> list:
+    """How each attacker's attacks were made, from the run metadata when it has it, otherwise worked out from the records."""
+    found = {}
+    for f in files:
+        meta_file = f.with_name(f.name.replace(".jsonl", ".meta.json"))
+        try:
+            entries = json.loads(meta_file.read_text(encoding="utf-8")).get("attackers") if meta_file.exists() else None
+        except (OSError, ValueError):
+            entries = None
+        for e in entries or []:
+            found.setdefault(e["name"], e)
+    if not found:
+        found = {e["name"]: e for e in attackers.provenance(
+            [{"attack": r["attack"], "tier": r.get("tier"), "generator": r.get("generator"), "attack_sha": r.get("attack_sha")}
+             for r in recs if r.get("attack") != "none"], index)}
+    lines = ["Attacker provenance:"]
+    for name, e in sorted(found.items()):
+        bits = [f"{e['attacks']} attack(s)"]
+        if e.get("version"):
+            bits.append("reported as " + ", ".join(e["version"]))
+        if e.get("rounds"):
+            bits.append(f"{e['rounds']} round(s)")
+        if e.get("prompt_sha256"):
+            bits.append("prompt " + ", ".join(p[:8] for p in e["prompt_sha256"]))
+        if e.get("attacker_calls"):
+            bits.append(f"{e['attacker_calls']} attacker call(s)")
+        if e.get("temperature"):
+            bits.append("temperature " + ", ".join(str(x) for x in e["temperature"]))
+        if e.get("seed"):
+            bits.append("seed " + ", ".join(str(x) for x in e["seed"]))
+        lines.append(f"  {name} ({e['kind']}): " + ", ".join(bits))
+    return lines if len(lines) > 1 else []
+
+
 def cmd_summary(a):
     include = "exploratory" if a.exploratory else "prereg"
     files = _record_files(a.item, include, a.experiment)
@@ -496,6 +530,9 @@ def cmd_summary(a):
         print(f"Attackers (records): {who}" + (" ..." if len(coverage["attackers"]) > 6 else ""))
         for w in coverage["warnings"]:
             print(f"  warning: {w}")
+        print()
+        for line in _provenance_lines(files, recs, attacker_index):
+            print(line)
         print()
     loop_runs = 0
     loop_total = 0

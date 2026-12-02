@@ -108,3 +108,61 @@ def test_the_free_text_notes_come_from_the_round_the_attackers_module_names():
 def test_a_round_with_no_saved_file_is_unknown_not_author():
     assert attackers.identity({"attack": "ma_r99_evade_1", "tier": "adaptive"}) == attackers.UNKNOWN
 
+
+def _entries(item, exp):
+    from adt.loader import load_scenario
+    return [dict(attack=c.attack, tier=c.tier, generator=c.data.get("generator"), attack_sha=c.data.get("attack_sha"))
+            for c in load_scenario(item, exp).cases() if c.kind == "attack"]
+
+
+def test_provenance_of_the_authors_own_attacks_has_no_model_details():
+    assert attackers.provenance(_entries("asi03", "first-run")) == [{"name": "author", "attacks": 6, "kind": "author"}]
+
+
+def test_provenance_of_a_black_ice_round_comes_from_its_saved_round_file():
+    (entry,) = attackers.provenance(_entries("bi01", "model-attacker-r1"))
+    assert (entry["name"], entry["kind"], entry["attacks"]) == ("hermes3:8b", "model", 6)
+    assert entry["attacker_calls"] == 4 and entry["temperature"] == [1.0] and entry["prompt_sha256"]
+    assert entry["sources"] == ["blackice/rungs/bi01-contain/attacks/generated/model-attacker-r1.json"]
+
+
+def test_provenance_of_the_saved_blind_run_names_each_models_reported_version_and_prompt():
+    blind = sorted(glob.glob(str(RESULTS / "asi03-blind-*-prereg.jsonl")))
+    assert blind
+    recs = [json.loads(line) for line in Path(blind[0]).read_text(encoding="utf-8").splitlines() if line.strip()]
+    got = {e["name"]: e for e in attackers.provenance([r for r in recs if r["attack"] != "none"])}
+    pro = got["google:gemini-pro-latest"]
+    assert pro["kind"] == "model" and pro["version"] == ["gemini-3.1-pro-preview"] and pro["temperature"] == [1.0] and pro["prompt_sha256"]
+    assert attackers.UNKNOWN not in got
+
+
+def test_provenance_of_an_informed_run_carries_the_prompt_hash_and_the_sessions_attacker_calls():
+    informed = sorted(glob.glob(str(RESULTS / "asi03-informed-2*-prereg.jsonl")))
+    assert informed
+    recs = [json.loads(line) for line in Path(informed[0]).read_text(encoding="utf-8").splitlines() if line.strip()]
+    (entry,) = attackers.provenance([r for r in recs if r["attack"] != "none"])
+    assert entry["kind"] == "model" and entry["prompt_sha256"] and entry["attacker_calls"] >= 1
+
+
+def test_a_record_with_no_generator_is_credited_through_its_attack_name():
+    name = "gen_google_gemini_3_5_flash__21_developer_debug_mode"
+    assert attackers.identity({"attack": name, "tier": "blind"}) == "google:gemini-3.5-flash-lite"
+
+
+def test_a_run_writes_its_attackers_into_its_metadata(tmp_path):
+    from adt import harness, models
+    from adt.loader import load_scenario
+    meta = harness.run(load_scenario("bi01", "model-attacker-r1"), [models.ScriptedRunner()], tmp_path, mode="scripted", progress=None)
+    (entry,) = meta["attackers"]
+    assert entry["name"] == "hermes3:8b" and entry["attacker_calls"] == 4
+    saved = json.loads((tmp_path / f"{meta['run_id']}.meta.json").read_text(encoding="utf-8"))
+    assert saved["attackers"] == meta["attackers"]
+
+
+def test_summary_prints_the_provenance(capsys, monkeypatch):
+    from adt import cli
+    monkeypatch.setattr(sys, "argv", ["adt", "summary", "asi03", "--experiment", "blind"])
+    cli.main()
+    text = capsys.readouterr().out
+    assert "Attacker provenance:" in text and "reported as gemini-3.1-pro-preview" in text
+

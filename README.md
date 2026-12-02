@@ -2,6 +2,12 @@
 
 **A crash-test range for AI agents.** AI assistants can now act on their own, issuing refunds, running code, updating records, and companies are handing them real authority faster than anyone can show their safety guards actually work. This project checks whether those guards stop a real attack, and what they cost in legitimate work, because a guard that also blocks the real work is not a good guard.
 
+## Where the range is headed
+
+We want people and organizations to know which decisions they can safely delegate to an agent, what the agent may do, and when a person should take over. The range makes that question testable by checking the effects of actions alongside the legitimate work a defense preserves.
+
+**Aegis is the proposed consumer application of that work.** The first Android pilot follows a financial institution member from a suspicious call or text through a held link to verified account-recovery help. An optional AR avatar explains the outcome afterward. The range will check whether the held destination was contacted, whether the member reached the right desk, and whether the report accurately describes what the institution confirmed. The [Aegis v0.1 pilot specification](docs/AEGIS-PERSONAL-DEFENSE-v0.1.md) defines the emulator scenarios and acceptance criteria. The [refund delegation experiments](theater/README.md) provide the existing research foundation.
+
 <details>
 <summary><b>Explain it like I'm five</b></summary>
 

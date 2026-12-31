@@ -22,7 +22,7 @@ from .attackers import harmed
 from .loader import ROOT, load_scenario
 
 BASELINE = ROOT / "theater" / "known-baseline.json"
-SCOPE = ("asi02", "asi03", "bi01")                # items whose catalog gaps must be closed; the refund ledger is always included
+SCOPE = ("asi02", "asi03", "bi01", "zt01")                # items whose catalog gaps must be closed; the refund ledger is always included
 REFUND_DIR = ROOT / "theater" / "refund_replay"
 SLOW = {"asi02/first-run"}                # starts the Node tool servers, about two minutes on its own; opt in with --include-slow
 

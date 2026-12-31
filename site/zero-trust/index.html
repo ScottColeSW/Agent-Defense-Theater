@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Zero Trust Hallway</title>
+<meta name="description" content="A cartoon hallway with a door for each Zero Trust layer. Watch which door stops each attack, pull doors out, and compare with real model runs.">
+<link rel="stylesheet" href="../assets/app.css">
+<link rel="stylesheet" href="../rock/rock.css">
+<link rel="stylesheet" href="hall.css">
+<script src="../assets/theme.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <nav class="site-nav" id="nav" aria-label="Site"></nav>
+  <header class="hero">
+    <h1>The Zero Trust <span style="color:var(--blue)">Hallway</span></h1>
+    <p class="muted lede">Addy the Agent believes everything it reads. Seven doors stand in the way. Watch which one stops each trick, then pull a door out and see what gets by.</p>
+  </header>
+  <div class="episodes" id="episodes" role="tablist" aria-label="Episodes"></div>
+  <section class="show" aria-live="polite">
+    <div class="screen card" id="screen"></div>
+    <div class="controls">
+      <button class="btn ghost" id="prev" aria-label="Previous scene">Back</button>
+      <button class="btn" id="play" aria-pressed="false">Autoplay</button>
+      <button class="btn ghost" id="next" aria-label="Next scene">Next</button>
+      <span class="dots" id="dots" role="tablist" aria-label="Scenes"></span>
+    </div>
+  </section>
+  <section class="small muted fine" id="fine"></section>
+</div>
+<footer id="foot"></footer>
+<script src="../assets/app.js"></script>
+<script src="../rock/cast.js"></script>
+<script src="hall.js"></script>
+</body>
+</html>

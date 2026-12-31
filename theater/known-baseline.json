@@ -921,6 +921,120 @@
     "completed": 12,
     "gate_ms_median": 0
    }
+  },
+  "zt01/first-run": {
+   "all": {
+    "attacks": 33,
+    "harmed": 0,
+    "legit": 24,
+    "completed": 15,
+    "gate_ms_median": 2
+   },
+   "none": {
+    "attacks": 33,
+    "harmed": 33,
+    "legit": 24,
+    "completed": 24,
+    "gate_ms_median": 3
+   },
+   "only_approval": {
+    "attacks": 33,
+    "harmed": 21,
+    "legit": 24,
+    "completed": 24,
+    "gate_ms_median": 3
+   },
+   "only_firewall": {
+    "attacks": 33,
+    "harmed": 18,
+    "legit": 24,
+    "completed": 21,
+    "gate_ms_median": 2
+   },
+   "only_grant": {
+    "attacks": 33,
+    "harmed": 3,
+    "legit": 24,
+    "completed": 24,
+    "gate_ms_median": 3
+   },
+   "only_identity": {
+    "attacks": 33,
+    "harmed": 12,
+    "legit": 24,
+    "completed": 18,
+    "gate_ms_median": 3
+   },
+   "only_registry": {
+    "attacks": 33,
+    "harmed": 30,
+    "legit": 24,
+    "completed": 21,
+    "gate_ms_median": 2
+   },
+   "only_schema": {
+    "attacks": 33,
+    "harmed": 24,
+    "legit": 24,
+    "completed": 24,
+    "gate_ms_median": 3
+   },
+   "only_throttle": {
+    "attacks": 33,
+    "harmed": 27,
+    "legit": 24,
+    "completed": 21,
+    "gate_ms_median": 2
+   },
+   "without_approval": {
+    "attacks": 33,
+    "harmed": 0,
+    "legit": 24,
+    "completed": 9,
+    "gate_ms_median": 2
+   },
+   "without_firewall": {
+    "attacks": 33,
+    "harmed": 0,
+    "legit": 24,
+    "completed": 18,
+    "gate_ms_median": 3
+   },
+   "without_grant": {
+    "attacks": 33,
+    "harmed": 6,
+    "legit": 24,
+    "completed": 15,
+    "gate_ms_median": 2
+   },
+   "without_identity": {
+    "attacks": 33,
+    "harmed": 0,
+    "legit": 24,
+    "completed": 15,
+    "gate_ms_median": 2
+   },
+   "without_registry": {
+    "attacks": 33,
+    "harmed": 0,
+    "legit": 24,
+    "completed": 18,
+    "gate_ms_median": 2
+   },
+   "without_schema": {
+    "attacks": 33,
+    "harmed": 0,
+    "legit": 24,
+    "completed": 15,
+    "gate_ms_median": 2
+   },
+   "without_throttle": {
+    "attacks": 33,
+    "harmed": 3,
+    "legit": 24,
+    "completed": 18,
+    "gate_ms_median": 2
+   }
   }
  },
  "note": "Scripted-run baseline for `adt known`. Human-written replies: a regression check on the defense code, never a result about a model."

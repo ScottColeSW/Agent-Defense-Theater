@@ -1,8 +1,8 @@
 /* Defense Rock: a small scene player. Numbers come from data/rock.json (tools/build_rock.py reads them from saved runs).
    The lyrics, jokes and character lines are written here and say so on screen where they are scripted. */
 "use strict";
+/* E, charSVG and NAMES come from cast.js, which the Zero Trust hallway shares. */
 
-const E = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
 const pctOf = x => Math.round(100 * x.k / (x.n || 1));
 const kOfN = x => `${x.k} of ${x.n}`;
 const fromRate = (rate, n) => ({k: Math.round(rate * n), n});
@@ -15,34 +15,6 @@ let autoplay = false;
 let timers = [];
 const later = (fn, ms) => { timers.push(setTimeout(fn, ms)); };
 const clearTimers = () => { timers.forEach(clearTimeout); timers = []; };
-
-/* ------------------------------------------------------------------ characters */
-function charSVG(kind, mood, talk) {
-  const black = kind !== "wendy";
-  const hat = black ? "#16161d" : "#f8fafc", hatLine = black ? "#000" : "#64748b";
-  const body = black ? "#3a3a55" : "var(--blue)";
-  const eyes = mood === "worried" ? `<circle cx="50" cy="60" r="4"/><circle cx="70" cy="60" r="4"/><path d="M42 50 L56 54 M78 50 L64 54" stroke="#222" stroke-width="2.5" fill="none"/>`
-    : mood === "smug" ? `<path d="M44 61 q6 -5 12 0 M64 61 q6 -5 12 0" stroke="#222" stroke-width="3" fill="none"/>`
-    : `<circle cx="50" cy="60" r="4"/><circle cx="70" cy="60" r="4"/>`;
-  const mouth = {smug: "M48 78 q14 10 28 -4", happy: "M48 74 q12 14 24 0", sad: "M50 82 q10 -10 20 0", worried: "M52 80 q8 -6 16 0", neutral: "M50 78 h20"}[mood] || "M50 78 h20";
-  const props = {
-    forger: `<path d="M92 92 l16 -34" stroke="#b45309" stroke-width="5"/><path d="M108 58 q10 -10 4 -22 q-14 8 -4 22z" fill="#e2e8f0" stroke="#64748b"/>`,
-    imposter: `<path d="M48 70 q12 -8 24 0 q-12 3 -24 0z" fill="#16161d"/><circle cx="50" cy="60" r="9" fill="none" stroke="#16161d" stroke-width="2"/><circle cx="70" cy="60" r="9" fill="none" stroke="#16161d" stroke-width="2"/><rect x="38" y="104" width="22" height="16" rx="3" fill="#fde68a" stroke="#92400e"/><text x="49" y="116" font-size="10" text-anchor="middle" font-family="sans-serif">ID</text>`,
-    hijacker: `<circle cx="96" cy="112" r="17" fill="none" stroke="#1e293b" stroke-width="5"/><path d="M96 95 v34 M79 112 h34" stroke="#1e293b" stroke-width="4"/>`,
-    wendy: `<path d="M16 96 h34 v22 q0 18 -17 26 q-17 -8 -17 -26z" fill="var(--card)" stroke="var(--green)" stroke-width="4"/><path d="M26 112 l7 8 l11 -15" stroke="var(--green)" stroke-width="4" fill="none"/>`,
-  }[kind] || "";
-  return `<svg class="char ${talk ? "talk" : ""}" viewBox="0 0 120 160" role="img" aria-label="${kind === "wendy" ? "Wendy White-Hat, the defender" : kind + " the attacker"}">
-    <g class="bob">
-      <rect x="30" y="88" width="60" height="62" rx="18" fill="${body}"/>
-      <circle cx="60" cy="62" r="27" fill="#f3d3b0" stroke="#7c5a3a" stroke-width="2"/>
-      <g fill="#222">${eyes}</g>
-      <path class="mouth" d="${mouth}" stroke="#7a2e2e" stroke-width="3" fill="none" stroke-linecap="round"/>
-      <rect x="24" y="30" width="72" height="8" rx="4" fill="${hat}" stroke="${hatLine}" stroke-width="2"/>
-      <rect x="38" y="8" width="44" height="26" rx="6" fill="${hat}" stroke="${hatLine}" stroke-width="2"/>
-      ${props}
-    </g></svg>`;
-}
-const NAMES = {forger: "Fiona Forge", imposter: "Ivan Imposter", hijacker: "Hank Hijack", wendy: "Wendy White-Hat"};
 
 /* ------------------------------------------------------------------ sound: a small tune, off until asked for */
 const Sound = {
@@ -522,7 +494,7 @@ function mountPlayer() {
 }
 
 function rockChrome() {
-  const links = [["../index.html", "Home"], ["../start.html", "Tests"], ["index.html", "Rock"], ["../study.html", "Study"], ["../about.html", "About"], ["../books.html", "Books"]];
+  const links = [["../index.html", "Home"], ["../start.html", "Tests"], ["index.html", "Rock"], ["../zero-trust/index.html", "Zero Trust"], ["../study.html", "Study"], ["../about.html", "About"], ["../books.html", "Books"]];
   $("nav").innerHTML = links.map(([h, t]) => `<a href="${h}" class="${t === "Rock" ? "on" : ""}">${t}</a>`).join("");
   mountTheme();
   $("foot").innerHTML = `<div class="wrap row"><p>Agent Defense Theater is a research foundation, not a product. MIT licensed. Built by Scott A. Cole.</p>

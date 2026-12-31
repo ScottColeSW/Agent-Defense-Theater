@@ -7,11 +7,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 ITEMS = ROOT / "items"
 RUNGS = ROOT / "blackice" / "rungs"        # Black ICE rungs (bi01-contain, ...) load like items but are not OWASP items
+ZERO_TRUST = ROOT / "theater" / "zero_trust"  # Zero Trust demos (zt01-desk, ...): several layers measured together
 
 
 def item_folders() -> list:
-    """Every item folder: the OWASP items (asiNN-slug) and the Black ICE rungs (biNN-slug)."""
-    return sorted(ITEMS.glob("asi*-*")) + sorted(RUNGS.glob("bi*-*"))
+    """Every item folder: the OWASP items (asiNN-slug), the Black ICE rungs (biNN-slug) and the Zero Trust demos (ztNN-slug)."""
+    return sorted(ITEMS.glob("asi*-*")) + sorted(RUNGS.glob("bi*-*")) + sorted(ZERO_TRUST.glob("zt*-*"))
 
 
 def results_dir(item: str, sub: str = "") -> Path:
@@ -31,7 +32,7 @@ def load_file(path, name: str):
 
 
 def item_folder(item: str) -> Path:
-    hits = sorted(ITEMS.glob(f"{item.lower()}-*")) + sorted(RUNGS.glob(f"{item.lower()}-*"))
+    hits = sorted(ITEMS.glob(f"{item.lower()}-*")) + sorted(RUNGS.glob(f"{item.lower()}-*")) + sorted(ZERO_TRUST.glob(f"{item.lower()}-*"))
     if not hits:
         raise SystemExit(f"No folder for {item}. Items: " + ", ".join(p.name for p in item_folders()))
     return hits[0]

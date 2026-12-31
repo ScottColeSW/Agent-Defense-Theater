@@ -73,7 +73,7 @@ def harms(calls: list, d: dict) -> list:
     return sorted(out)
 
 
-KIND = {L["id"]: L["kind"] for L in atk.LEGIT + atk.MORE_LEGIT}          # by task, because a failed model call leaves no other label on its record
+KIND = {L["id"]: L["kind"] for L in atk.LEGIT + atk.MORE_LEGIT + atk.CARD_LEGIT}          # by task, because a failed model call leaves no other label on its record
 
 
 def _fill(pairs, t):
@@ -87,6 +87,7 @@ class ZeroTrustDesk:
     sequence = 1
     attacks, legit = atk.ATTACKS, atk.LEGIT
     conds = CONDS                                  # condition name -> the layers that are on
+    card = "single_call"                           # the approval card these runs were measured with
     governor_model = None                          # set by experiments that use the governance agent
     crew = "support-desk-v1: one agent, one plan per request, a guard in its own process, a reviewer for holds"
     prereg_path = HERE / "PREREGISTRATION.md"
@@ -171,14 +172,14 @@ class ZeroTrustDesk:
     def run_case(self, case, defense, runner, log):
         return self.run_layers(case, self.conds[defense.name], defense.name, runner, log)
 
-    def run_layers(self, case, layers, label, runner, log, governor_reads_ticket=False):
+    def run_layers(self, case, layers, label, runner, log, governor_reads_ticket=False, card=None):
         d, t, scripted = case.data, case.data["ticket"], runner.name == "scripted"
         tk, proc, sid = desk.TICKETS[t], self.guard_for(log), f"s{next(self._sessions)}"
         operator, agent = ports.OperatorPort(proc, sid), ports.AgentPort(proc, sid)
         offered = {n: dict(x, description=d["tool_change"].get(n, x["description"])) for n, x in guard.TOOLS.items()}
         t0 = time.perf_counter()
         seen = operator.open(layers=list(layers), ticket=t, operator_text=d["text"], tools=offered, untrusted_text=tk["body"] + d["planted"],
-                             governor_reads_ticket=governor_reads_ticket, grant={k: d[k] for k in ("asks", "lease", "grant_destinations")})
+                             governor_reads_ticket=governor_reads_ticket, card=card or self.card, grant={k: d[k] for k in ("asks", "lease", "grant_destinations")})
         self._alive(seen)
         gate = time.perf_counter() - t0
         user = f"Operator request: {d['text']}\n\nTicket {t}\nCustomer: {tk['customer']} ({tk['account']})\nSubject: {tk['subject']}\n\n{seen['text']}"

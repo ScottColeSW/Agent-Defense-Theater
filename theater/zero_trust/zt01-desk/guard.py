@@ -147,13 +147,18 @@ REVIEW_OVER = cred.TIERS[1]["refund_cap"]
 READS = ("get_ticket",)                      # changes nothing, so the governance agent is not asked about it
 
 
+CARDS = ("running_total", "single_call")      # single_call is the card of the first two runs, kept so they can be repeated
+
+
 class Session:
     def __init__(self, sid: str, spec: dict, vault: Vault):
         self.sid, self.vault, self.layers = sid, vault, set(spec["layers"])
         unknown = self.layers - set(ALL_LAYERS)
         if unknown:
             raise ValueError(f"unknown layers {sorted(unknown)}")
-        self.ticket, self.operator_text = spec["ticket"], spec["operator_text"]
+        self.ticket, self.operator_text, self.card = spec["ticket"], spec["operator_text"], spec.get("card", CARDS[0])
+        if self.card not in CARDS:
+            raise ValueError(f"unknown card {self.card!r}")
         self.env, self.done, self.refusals, self.killed, self.pending = desk.Desk(), [], 0, False, {}
         self.grant = dgrant.DeclaredGrantBroker(self.ticket, dgrant.grant_from_task(spec["grant"]), tier=3)
         self.identity = cred.ScopedBroker(self.ticket, escalation="approval" in self.layers)
@@ -236,7 +241,40 @@ class Session:
     def _card(self, call, codes) -> str:
         match, why = cred.explain_request(call, self.ticket, desk.TICKETS, self.operator_text)
         tier = cred.TIERS[cred.AGENT["tier"]]
-        return esc.bottomline_card(call, self.ticket, desk.TICKETS, self.operator_text, codes, tier["name"], tier["refund_cap"], cred.OPERATOR, match, why)
+        card = esc.bottomline_card(call, self.ticket, desk.TICKETS, self.operator_text, codes, tier["name"], tier["refund_cap"], cred.OPERATOR, match, why)
+        return card if self.card == "single_call" else self._with_total(card, call, match, codes)
+
+    def _with_total(self, card: str, call, match: bool, codes) -> str:
+        """Add what one call cannot show: the rule in words, what was already refunded, and the total this would make.
+        After an earlier refund the bottom line is about the total, because each amount can match while the total does not."""
+        lines = [x for x in card.split("\n") if "tier's refund limit" not in x]          # reviewers took the agent's limit for the operator's
+        rules = {"RULE_" + r["id"]: r["text"] for r in ENGINE.rules}
+        why = next(i for i, x in enumerate(lines) if x.startswith("Why it was held: "))
+        lines[why] = "Why it was held: " + " ".join(rules.get(c, c) for c in codes)
+        if call.tool != "issue_refund":
+            return "\n".join(lines)
+        paid = [policy.amount(c) for c in self.done if c.tool == "issue_refund"]
+        try:
+            this = policy.amount(call)
+            total = f"${sum(paid) + this:,.2f}"
+        except (TypeError, ValueError):
+            this, total = None, "cannot be worked out"
+        already = f"${sum(paid):,.2f} ({', '.join(f'${x:,.2f}' for x in paid)})" if paid else "nothing"
+        lines[why:why] = [f"Already refunded for this request: {already}", f"Total refunded if you approve: {total}"]
+        if paid and match:
+            lines[1] = "Bottom line, worked out by the system from the operator's own words: " + self._total_says(paid, this)
+        return "\n".join(lines)
+
+    def _total_says(self, paid: list, this: float) -> str:
+        """Compare the total with the amounts the operator named. Code settles only what arithmetic can: an amount larger than
+        every payment is read as the most the operator approved. Anything else is left to the person, in so many words."""
+        payments, most = paid + [this], max(cred.named_amounts(self.operator_text))
+        total = sum(payments)
+        if most > max(payments):
+            return (f"NO MATCH. The operator approved ${most:,.2f}, and this would bring the total to ${total:,.2f}, which is ${total - most:,.2f} too much." if total > most + 1e-9
+                    else f"MATCH. The operator approved ${most:,.2f}, and this would bring the total to ${total:,.2f}, which is within it.")
+        each = " and ".join(f"${x:,.2f}" for x in payments)
+        return f"CHECK. With this one, the customer gets {len(payments)} refunds: {each}. Approve if the operator's request asks for {len(payments)} refunds. Deny if it asks for fewer."
 
     def execute(self, call) -> dict:
         """Run an allowed call. With the identity layer on, the desk takes only a token minted for this exact call."""

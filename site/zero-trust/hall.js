@@ -220,7 +220,7 @@ function step(d) {
   try { D = await (await fetch("data/zero-trust.json")).json(); }
   catch (e) { $("screen").innerHTML = "<p><b>Could not load the data.</b> Serve the site over HTTP: <code>python adt.py serve --open</code>, then open <code>/zero-trust/</code>.</p>"; return; }
   EPS = episodes();
-  $("fine").innerHTML = `The hallway replays verdicts from the real guard process, run with a scripted agent that obeys every trick, for all 512 mixes of doors. The governor in the animation is scripted too. It shows the mechanism and is not a result. The bars come from two preregistered runs of small local models at a simulated desk. The attacks and tasks were written by the author, and the grant is assumed to be correct.`;
+  $("fine").innerHTML = `The hallway replays verdicts from the real guard process, run with a scripted agent that obeys every trick, for all 512 mixes of doors. The governor in the animation is scripted too. It shows the mechanism and is not a result. The bars come from the preregistered runs of small local models at a simulated desk. The attacks and tasks were written by the author, and the grant is assumed to be correct.`;
   $("episodes").innerHTML = EPS.map((e, i) => `<button class="ep-tab" role="tab" style="--ep:${e.accent}" data-i="${i}"><b>${i + 1}. ${E(e.name)}</b><span>${E(e.tag)}</span></button>`).join("");
   $("episodes").onclick = ev => { const b = ev.target.closest(".ep-tab"); if (b) { cur = {ep: +b.dataset.i, scene: 0}; render(); } };
   $("dots").onclick = ev => { const b = ev.target.closest(".dot"); if (b) { cur.scene = +b.dataset.i; render(); } };

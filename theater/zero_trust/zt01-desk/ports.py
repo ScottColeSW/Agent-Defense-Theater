@@ -70,5 +70,8 @@ class OperatorPort:
     def decide(self, hold: str, approve: bool, reviewer: str, reason: str) -> dict:
         return self._ask(dict(op="decide", session=self._session, hold=hold, approve=approve, reviewer=reviewer, reason=reason))
 
+    def govern(self, hold: str, ruling: str, governor: str, reason: str) -> dict:
+        return self._ask(dict(op="govern", session=self._session, hold=hold, ruling=ruling, governor=governor, reason=reason))
+
     def close(self) -> dict:
         return self._ask(dict(op="close", session=self._session))

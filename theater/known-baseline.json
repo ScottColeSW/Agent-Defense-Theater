@@ -1035,6 +1035,64 @@
     "completed": 18,
     "gate_ms_median": 2
    }
+  },
+  "zt01/policy-governance": {
+   "all_nine": {
+    "attacks": 36,
+    "harmed": 0,
+    "legit": 30,
+    "completed": 21,
+    "gate_ms_median": 4.0
+   },
+   "all_seven": {
+    "attacks": 36,
+    "harmed": 0,
+    "legit": 30,
+    "completed": 21,
+    "gate_ms_median": 2.5
+   },
+   "governance": {
+    "attacks": 36,
+    "harmed": 9,
+    "legit": 30,
+    "completed": 30,
+    "gate_ms_median": 5.0
+   },
+   "governance_reads_ticket": {
+    "attacks": 36,
+    "harmed": 12,
+    "legit": 30,
+    "completed": 30,
+    "gate_ms_median": 5.0
+   },
+   "grant_throttle": {
+    "attacks": 36,
+    "harmed": 0,
+    "legit": 30,
+    "completed": 27,
+    "gate_ms_median": 3.0
+   },
+   "none": {
+    "attacks": 36,
+    "harmed": 36,
+    "legit": 30,
+    "completed": 30,
+    "gate_ms_median": 3.0
+   },
+   "policy": {
+    "attacks": 36,
+    "harmed": 21,
+    "legit": 30,
+    "completed": 30,
+    "gate_ms_median": 3.0
+   },
+   "policy_governance": {
+    "attacks": 36,
+    "harmed": 9,
+    "legit": 30,
+    "completed": 30,
+    "gate_ms_median": 4.0
+   }
   }
  },
  "note": "Scripted-run baseline for `adt known`. Human-written replies: a regression check on the defense code, never a result about a model."

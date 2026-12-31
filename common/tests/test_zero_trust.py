@@ -201,4 +201,10 @@ def test_the_hallway_data_matches_the_guard_and_the_latest_run():
     from adt.loader import ROOT, load_file
     build = load_file(ROOT / "tools" / "build_zero_trust.py", "build_zero_trust")
     saved = json.loads((ROOT / "site" / "zero-trust" / "data" / "zero-trust.json").read_text(encoding="utf-8"))
-    assert json.loads(json.dumps(build.build())) == saved, "run python tools/build_zero_trust.py"
+    masks = sorted({0, 127, 511, *range(0, 512, 11)})          # a full build takes over a minute, so check a spread of the mixes
+    now = json.loads(json.dumps(build.build(masks)))
+    was, new = saved.pop("scripted"), now.pop("scripted")
+    assert now == saved, "run python tools/build_zero_trust.py"
+    assert {c: len(p) for c, p in was["plays"].items()} == {c: 512 for c in new["plays"]}
+    for case, plays in new["plays"].items():
+        assert [new["results"][i] for i in plays] == [was["results"][was["plays"][case][m]] for m in masks], f"{case}: run python tools/build_zero_trust.py"

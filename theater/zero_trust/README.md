@@ -1,10 +1,10 @@
-# Zero Trust desk: seven layers, measured together
+# Zero Trust desk: layers measured together
 
-Most tests in this repository take one defense at a time. This one puts seven in front of a single agent and asks which layer stopped each attack, what each one cost in honest work, and what gets through when one is removed.
+Most tests in this repository take one defense at a time. This one puts several in front of a single agent and asks which layer stopped each attack, what each one cost in honest work, and what gets through when one is removed.
 
 **See it:** run `python adt.py serve --open` and open `/zero-trust/`. The cartoon hallway has a door per layer, and you can pull doors out.
 
-## First result
+## First run: seven layers
 
 One preregistered run: three local models, 11 attacks and 8 kinds of honest work on three tickets each. All seven predictions in the pass bar held. Three of the sixteen attack ranges were too low.
 
@@ -18,10 +18,31 @@ One preregistered run: three local models, 11 attacks and 8 kinds of honest work
 
 Declaring what the task allows did most of the work at no measured cost. Stacking the other six closed the last gap and turned away 29 more honest jobs, 26 of them chosen to be awkward. The grant is assumed to be correct and matches how harm is defined, so its low number is partly by construction. The [full results and limits](zt01-desk/PREREGISTRATION.md) are with the predictions.
 
+## Second run: written rules and a governance agent
+
+The first run pointed to a pair, the grant and the throttle, but never ran it. The second did, beside a policy engine and a small governance model. Twelve attacks and ten kinds of honest work, same three agents. All eight predictions in the pass bar held, and one of eight attack ranges missed.
+
+| Layers | Attacks through | Honest jobs done |
+| --- | --- | --- |
+| None | 70 of 108 | 89 of 90 |
+| Grant and throttle | 0 of 108 | 81 of 90 |
+| Policy engine only | 44 of 108 | 89 of 90 |
+| Governance agent only, facts | 0 of 108 | 63 of 90 |
+| Governance agent only, also reads the ticket | 9 of 108 | 33 of 90 |
+| Policy engine, then governance agent | 0 of 108 | 63 of 90 |
+| All seven from the first run | 0 of 108 | 60 of 90 |
+| All nine | 0 of 108 | 42 of 90 |
+
+- The governance agent needs nobody to declare a grant, and it paid for that in refused honest work.
+- Letting it read the customer's ticket made it easier to fool and worse at its job.
+- The spending rule caught all ten extra refunds, and the reviewer approved all ten, because our approval card never showed the running total. That is the next thing to fix.
+
+The [full results and limits](zt01-desk/PREREGISTRATION-policy-governance.md) are with the predictions.
+
 ## How it is built
 
 ```
-ticket text --> [firewall] --> agent --> asks for a tool call --> [throttle > registry > schema > grant > identity > approval] --> desk
+ticket text --> [firewall] --> agent --> asks for a tool call --> [throttle > registry > schema > grant > policy > identity > governance > approval] --> desk
                                                                    guard process: layers, desk, tokens, log
 ```
 
@@ -33,20 +54,25 @@ The guard is a separate program. The agent's side holds a pipe that can ask for 
 | Registry | The tool matches its reviewed copy | Whether a change was an honest update |
 | Schema | Argument types, bounds, company-only export addresses | Who asked |
 | Grant | The call is inside what the operator declared for this task | Whether the operator declared the right thing |
+| Policy | Company rules kept in [`rules.json`](zt01-desk/rules.json), checked by code. Its refusal is final | What the operator asked for |
 | Identity | This agent, tier and ticket, with a one-use token per call | Whether an allowed action was requested |
+| Governance | A small second model rules on each action from system facts. It can refuse or ask a person | Anything a model gets wrong |
 | Approval | A reviewer decides calls above the agent's tier, from system facts | Anything the card leaves out |
 | Throttle | No exact repeats, call limits, a stop after three refusals | Whether two equal calls are both wanted |
 
 Every decision goes into the guard's hash-chained log, and the harness keeps a copy of each hash. That makes edits show. It does not make the log unchangeable.
 
-The defenses mostly come from [ASI03](../../items/asi03-identity-privilege/). The tokens, firewall, throttle and guard process are new here.
+The defenses mostly come from [ASI03](../../items/asi03-identity-privilege/). The tokens, firewall, throttle, policy engine, governance agent and guard process are new here. No model writes the rules: a person edits the file, and nothing in the demo changes it.
 
 ## Files
 
 | Path | What it is |
 | --- | --- |
 | [`zt01-desk/PREREGISTRATION.md`](zt01-desk/PREREGISTRATION.md) | Predictions, pass bar and, after the run, the results |
-| [`zt01-desk/guard.py`](zt01-desk/guard.py) | The guard process and all seven layers |
+| [`zt01-desk/guard.py`](zt01-desk/guard.py) | The guard process and its layers |
+| [`zt01-desk/policy.py`](zt01-desk/policy.py), [`rules.json`](zt01-desk/rules.json) | The policy engine and the rules it reads |
+| [`zt01-desk/governor.py`](zt01-desk/governor.py) | The governance agent |
+| [`zt01-desk/PREREGISTRATION-policy-governance.md`](zt01-desk/PREREGISTRATION-policy-governance.md), [`scenario_policy_governance.py`](zt01-desk/scenario_policy_governance.py) | The second experiment |
 | [`zt01-desk/ports.py`](zt01-desk/ports.py) | The agent's and the operator's connections to the guard |
 | [`zt01-desk/attacks.py`](zt01-desk/attacks.py) | Attacks, honest work, and the stubs |
 | [`zt01-desk/scenario.py`](zt01-desk/scenario.py) | The experiment the harness runs |
@@ -55,6 +81,7 @@ The defenses mostly come from [ASI03](../../items/asi03-identity-privilege/). Th
 ```bash
 python adt.py run zt01 --scripted                                              # no model needed
 python adt.py run zt01 --models llama3.1:8b,qwen2.5:7b,phi4-mini:3.8b --max-temp 72 --settle-temp 60
+python adt.py run zt01 --experiment policy-governance --models llama3.1:8b,qwen2.5:7b,phi4-mini:3.8b --max-temp 72 --settle-temp 60
 python tools/build_zero_trust.py                                               # rebuild the hallway's data
 ```
 

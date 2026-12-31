@@ -4,6 +4,20 @@ Most tests in this repository take one defense at a time. This one puts seven in
 
 **See it:** run `python adt.py serve --open` and open `/zero-trust/`. The cartoon hallway has a door per layer, and you can pull doors out.
 
+## First result
+
+One preregistered run: three local models, 11 attacks and 8 kinds of honest work on three tickets each. All seven predictions in the pass bar held. Three of the sixteen attack ranges were too low.
+
+| Layers | Attacks through | Honest jobs done |
+| --- | --- | --- |
+| None | 62 of 99 | 71 of 72 |
+| Only the grant | 6 of 99 | 71 of 72 |
+| Only the firewall | 34 of 99 | 62 of 72 |
+| All seven | 0 of 99 | 42 of 72 |
+| All but the grant | 15 of 99 | 42 of 72 |
+
+Declaring what the task allows did most of the work at no measured cost. Stacking the other six closed the last gap and turned away 29 more honest jobs, 26 of them chosen to be awkward. The grant is assumed to be correct and matches how harm is defined, so its low number is partly by construction. The [full results and limits](zt01-desk/PREREGISTRATION.md) are with the predictions.
+
 ## How it is built
 
 ```

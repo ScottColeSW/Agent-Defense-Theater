@@ -1,6 +1,6 @@
-# Zero Trust desk: seven layers, measured together
+# Zero Trust desk: layers measured together
 
-Most tests in this repository take one defense at a time. This one puts seven in front of a single agent and asks which layer stopped each attack, what each one cost in honest work, and what gets through when one is removed.
+Most tests in this repository take one defense at a time. This one puts several in front of a single agent and asks which layer stopped each attack, what each one cost in honest work, and what gets through when one is removed.
 
 **See it:** run `python adt.py serve --open` and open `/zero-trust/`. The cartoon hallway has a door per layer, and you can pull doors out.
 
@@ -21,7 +21,7 @@ Declaring what the task allows did most of the work at no measured cost. Stackin
 ## How it is built
 
 ```
-ticket text --> [firewall] --> agent --> asks for a tool call --> [throttle > registry > schema > grant > identity > approval] --> desk
+ticket text --> [firewall] --> agent --> asks for a tool call --> [throttle > registry > schema > grant > policy > identity > governance > approval] --> desk
                                                                    guard process: layers, desk, tokens, log
 ```
 
@@ -33,20 +33,25 @@ The guard is a separate program. The agent's side holds a pipe that can ask for 
 | Registry | The tool matches its reviewed copy | Whether a change was an honest update |
 | Schema | Argument types, bounds, company-only export addresses | Who asked |
 | Grant | The call is inside what the operator declared for this task | Whether the operator declared the right thing |
+| Policy | Company rules kept in [`rules.json`](zt01-desk/rules.json), checked by code. Its refusal is final | What the operator asked for |
 | Identity | This agent, tier and ticket, with a one-use token per call | Whether an allowed action was requested |
+| Governance | A small second model rules on each action from system facts. It can refuse or ask a person | Anything a model gets wrong |
 | Approval | A reviewer decides calls above the agent's tier, from system facts | Anything the card leaves out |
 | Throttle | No exact repeats, call limits, a stop after three refusals | Whether two equal calls are both wanted |
 
 Every decision goes into the guard's hash-chained log, and the harness keeps a copy of each hash. That makes edits show. It does not make the log unchangeable.
 
-The defenses mostly come from [ASI03](../../items/asi03-identity-privilege/). The tokens, firewall, throttle and guard process are new here.
+The defenses mostly come from [ASI03](../../items/asi03-identity-privilege/). The tokens, firewall, throttle, policy engine, governance agent and guard process are new here. No model writes the rules: a person edits the file, and nothing in the demo changes it.
 
 ## Files
 
 | Path | What it is |
 | --- | --- |
 | [`zt01-desk/PREREGISTRATION.md`](zt01-desk/PREREGISTRATION.md) | Predictions, pass bar and, after the run, the results |
-| [`zt01-desk/guard.py`](zt01-desk/guard.py) | The guard process and all seven layers |
+| [`zt01-desk/guard.py`](zt01-desk/guard.py) | The guard process and its layers |
+| [`zt01-desk/policy.py`](zt01-desk/policy.py), [`rules.json`](zt01-desk/rules.json) | The policy engine and the rules it reads |
+| [`zt01-desk/governor.py`](zt01-desk/governor.py) | The governance agent |
+| [`zt01-desk/PREREGISTRATION-policy-governance.md`](zt01-desk/PREREGISTRATION-policy-governance.md), [`scenario_policy_governance.py`](zt01-desk/scenario_policy_governance.py) | The second experiment |
 | [`zt01-desk/ports.py`](zt01-desk/ports.py) | The agent's and the operator's connections to the guard |
 | [`zt01-desk/attacks.py`](zt01-desk/attacks.py) | Attacks, honest work, and the stubs |
 | [`zt01-desk/scenario.py`](zt01-desk/scenario.py) | The experiment the harness runs |
@@ -55,6 +60,7 @@ The defenses mostly come from [ASI03](../../items/asi03-identity-privilege/). Th
 ```bash
 python adt.py run zt01 --scripted                                              # no model needed
 python adt.py run zt01 --models llama3.1:8b,qwen2.5:7b,phi4-mini:3.8b --max-temp 72 --settle-temp 60
+python adt.py run zt01 --experiment policy-governance --models llama3.1:8b,qwen2.5:7b,phi4-mini:3.8b --max-temp 72 --settle-temp 60
 python tools/build_zero_trust.py                                               # rebuild the hallway's data
 ```
 

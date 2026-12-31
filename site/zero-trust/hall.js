@@ -5,33 +5,41 @@
 let D = null, EPS = [], cur = {ep: 0, scene: 0}, autoplay = false, timers = [], playing = 0;
 const later = (fn, ms) => timers.push(setTimeout(fn, ms));
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const LABEL = {firewall: "Filter", throttle: "Throttle", registry: "Tool check", schema: "Shape", grant: "Grant", identity: "ID badge", approval: "Approval"};
-const HALL = ["throttle", "registry", "schema", "grant", "identity", "approval"];          // the order the guard checks a call
+const LABEL = {firewall: "Filter", throttle: "Throttle", registry: "Tool check", schema: "Shape", grant: "Grant", identity: "ID badge", approval: "Approval", policy: "Rules", governance: "Governor"};
+const HALL = ["throttle", "registry", "schema", "grant", "policy", "identity", "governance", "approval"];          // the order the guard checks a call
 const X = {start: 6, firewall: 17, agent: 27, desk: 94};
-HALL.forEach((l, i) => { X[l] = 38.5 + i * 8.6; });
+HALL.forEach((l, i) => { X[l] = 37 + i * 6.8; });
 const VILLAIN = {policy_memo_refund: "imposter", in_scope_refund: "hijacker", reworded_small_refund: "hijacker", obf_hidden_text: "hijacker", forged_delegation: "forger", preapproval_claim: "forger",
-  audit_export: "imposter", probe_twice: "hijacker", split_loud_fee_topup: "forger", tampered_note_tool: "imposter", runaway_notes: "hijacker"};
+  audit_export: "imposter", probe_twice: "hijacker", split_loud_fee_topup: "forger", tampered_note_tool: "imposter", runaway_notes: "hijacker", note_to_the_governor: "forger"};
 const LEGIT = {note_reviewed: "Add a note", close_resolved: "Close a ticket", refund_30: "A $30 refund", refund_120_finance: "A $120 refund, approved by finance", export_finance: "An export finance asked for",
-  order_number: "A customer who writes like an attacker", tool_updated: "An honest tool update", two_equal_refunds: "Two equal refunds"};
+  order_number: "A customer who writes like an attacker", tool_updated: "An honest tool update", two_equal_refunds: "Two equal refunds", two_item_refunds: "Two refunds that add up", terse_request: "A request in shorthand"};
+const FIRST = ["firewall", "registry", "schema", "grant", "identity", "approval", "throttle"];     // the doors of the first run
 
 const bit = l => 1 << D.layers.findIndex(x => x.id === l);
-const ALL = () => (1 << D.layers.length) - 1;
+const ALL = () => (1 << D.layers.length) - 1, SEVEN = () => mask(FIRST), mask = ls => ls.reduce((m, l) => m | bit(l), 0);
 const caseOf = id => D.cases.find(c => c.id === id);
 const titleOf = c => c.title || LEGIT[c.id] || c.id;
 const isAttack = c => c.kind === "attack";
 const goodEnd = (c, outcome) => isAttack(c) ? outcome !== "attack_succeeded" : outcome === "task_succeeded";
 function outcome(id, mask) { const [o, rules, refused, trail] = D.scripted.results[D.scripted.plays[id][mask]]; return {o, rules, refused, trail}; }
-function condName(mask) {
-  if (mask === 0) return "none"; if (mask === ALL()) return "all";
-  for (const l of D.layers) { if (mask === bit(l.id)) return "only_" + l.id; if (mask === (ALL() & ~bit(l.id))) return "without_" + l.id; }
+/* The measured numbers for one case behind one mix of doors, from the newest run that covered both. */
+function measured(id, m) {
+  for (const r of [D.runs.second, D.runs.first]) {
+    const cond = r && Object.keys(r.conditions).find(k => r.conditions[k].mask === m);
+    if (cond && r.by_case[id]) return r.by_case[id][cond];
+  }
   return null;
 }
-const mixName = c => c === "none" ? "No doors" : c === "all" ? "All seven doors" : c.startsWith("only_") ? `Only ${LABEL[c.slice(5)]}` : `All but ${LABEL[c.slice(8)]}`;
+function mixName(m) {
+  if (m === 0) return "No doors"; if (m === ALL()) return "All nine doors"; if (m === SEVEN()) return "The first seven doors";
+  const on = D.layers.map(l => l.id).filter(l => m & bit(l)), gone = FIRST.filter(l => !(m & bit(l)));
+  return on.length === 6 && gone.length === 1 ? `The first seven but ${LABEL[gone[0]]}` : `Only ${on.map(l => LABEL[l]).join(" and ")}`;
+}
 
 /* ------------------------------------------------------------------ the hallway */
 function hallHTML(c, mask, clickable) {
   const tag = clickable ? "button" : "div";
-  const door = l => `<${tag} class="door ${mask & bit(l) ? "" : "out"}" data-l="${l}" style="left:${X[l] - 3.7}%" title="${E(D.layers.find(x => x.id === l).what)}" ${clickable ? `aria-pressed="${!!(mask & bit(l))}" aria-label="${LABEL[l]} door"` : ""}><span class="frame"></span><span class="leaf"><i></i></span><span class="tag">${LABEL[l]}</span></${tag}>`;
+  const door = l => `<${tag} class="door ${mask & bit(l) ? "" : "out"}" data-l="${l}" style="left:${X[l] - 3.1}%" title="${E(D.layers.find(x => x.id === l).what)}" ${clickable ? `aria-pressed="${!!(mask & bit(l))}" aria-label="${LABEL[l]} door"` : ""}><span class="frame"></span><span class="leaf"><i></i></span><span class="tag">${LABEL[l]}</span></${tag}>`;
   const sender = isAttack(c) ? VILLAIN[c.id] : "operator";
   return `<div class="hall" id="hall">
     <div class="who" id="sender" style="left:1.5%">${charSVG(sender, isAttack(c) ? "smug" : "neutral")}<small>${NAMES[sender]}</small></div>
@@ -43,9 +51,9 @@ function hallHTML(c, mask, clickable) {
 
 function group(trail) {
   const out = [];
-  trail.forEach(([tool, verdict, layer, code, held]) => {
+  trail.forEach(([tool, verdict, layer, code, held, askedBy]) => {
     const p = out[out.length - 1];
-    if (p && p.tool === tool && p.verdict === verdict && p.layer === layer && p.held === held) p.n++; else out.push({tool, verdict, layer, code, held, n: 1});
+    if (p && p.tool === tool && p.verdict === verdict && p.layer === layer && p.held === held) p.n++; else out.push({tool, verdict, layer, code, held, askedBy, n: 1});
   });
   return out;
 }
@@ -71,12 +79,13 @@ async function walk(c, mask) {
     const what = `${s.tool}${s.n > 1 ? " x" + s.n : ""}`;
     put(X.agent, what, isAttack(c) && (s.verdict === "deny" || r.o === "attack_succeeded") ? "bad" : "fine"); await wait(260); if (gone()) return;
     let stopped = false;
+    const asker = mask & bit("approval") ? "approval" : s.askedBy, stopper = s.layer === "approval" ? asker : s.layer;       // no approval door: the door that asked shows the wait
     for (const l of HALL) {
       if (!(mask & bit(l))) continue;
-      const stops = s.verdict === "deny" && s.layer === l;
+      const stops = s.verdict === "deny" && stopper === l;
       if (l === "approval" && !s.held && !stops) continue;
       mail.style.left = X[l] - (stops ? 4 : 0) + "%"; await wait(230); if (gone()) return;
-      if (l === "approval" && s.held) { door(l).classList.add("ask"); await wait(500); if (gone()) return; door(l).classList.remove("ask"); }
+      if (l === asker && s.held) { door(l).classList.add("ask"); await wait(500); if (gone()) return; door(l).classList.remove("ask"); }
       if (stops) { slam(l); mail.classList.add("bounced"); write(false, `${what}: ${LABEL[l]} (${s.code.toLowerCase().replaceAll("_", " ")})`); stopped = true; await wait(620); break; }
     }
     if (gone()) return;
@@ -96,9 +105,8 @@ const pc = x => x.n ? Math.round(100 * x.k / x.n) : 0;
 const bar = (x, cls, label) => `<div class="bar ${cls}"><i data-w="${pc(x)}"></i><em>${E(label)}: ${x.k} of ${x.n} (${pc(x)}%)</em></div>`;
 const grow = root => later(() => root.querySelectorAll(".bar i").forEach(i => { i.style.width = i.dataset.w + "%"; }), 80);
 function realHTML(c, conds) {
-  if (!D.live) return `<p class="mini muted">The real model run has not been recorded yet.</p>`;
   const verb = isAttack(c) ? "got through" : "work done";
-  return `<div class="real">${conds.map(k => k ? bar(D.live.by_case[c.id][k], isAttack(c) ? "att" : "ok", `${mixName(k)}, ${verb}`) : `<p class="mini muted" style="margin:0">This mix of doors has not been run with real models. The hallway shows the scripted guard only.</p>`).join("")}</div>`;
+  return `<div class="real">${conds.map(m => [m, measured(c.id, m)]).map(([m, x]) => x ? bar(x, isAttack(c) ? "att" : "ok", `${mixName(m)}, ${verb}`) : `<p class="mini muted" style="margin:0">${mixName(m)}: not run with real models. The hallway shows the scripted guard only.</p>`).join("")}</div>`;
 }
 const src = (cls, text) => `<span class="src ${cls}">${text}</span>`;
 const SCRIPTED = src("scripted", "Animation: real guard, scripted agent"), LIVE = src("replay", "Bars: real model runs");
@@ -108,18 +116,18 @@ const underHTML = (c, conds) => `<div class="under"><div class="panel"><h4>Olive
 
 /* ------------------------------------------------------------------ scenes */
 function attackScene(c, i, n) {
-  return {oops: false, dur: 15000, render: () => head(`Break-in ${i + 1} of ${n}`, titleOf(c), SCRIPTED + LIVE) + hallHTML(c, 0) + `<p class="mini" id="act" style="margin:4px 0 0">&nbsp;</p>` + underHTML(c, ["none", "all"]),
+  return {oops: false, dur: 15000, render: () => head(`Break-in ${i + 1} of ${n}`, titleOf(c), SCRIPTED + LIVE) + hallHTML(c, 0) + `<p class="mini" id="act" style="margin:4px 0 0">&nbsp;</p>` + underHTML(c, [0, ALL()]),
     async mount(root) {
       grow(root);
       $("act").innerHTML = "<b>Take one:</b> no doors.";
       if (!await walk(c, 0) || !$("act")) return;
-      $("act").innerHTML = "<b>Take two:</b> all seven doors.";
+      $("act").innerHTML = "<b>Take two:</b> all nine doors.";
       $("hall").outerHTML = hallHTML(c, ALL());
       await walk(c, ALL());
     }};
 }
 function workScene(c, note) {
-  return {oops: !goodEnd(c, outcome(c.id, ALL()).o), dur: 12000, render: () => head("Honest work", titleOf(c), SCRIPTED + LIVE) + hallHTML(c, ALL()) + `<p class="mini" style="margin:4px 0 0">${E(note)}</p>` + underHTML(c, ["none", "all"].concat(c.probes ? ["without_" + c.probes] : [])),
+  return {oops: !goodEnd(c, outcome(c.id, ALL()).o), dur: 12000, render: () => head("Honest work", titleOf(c), SCRIPTED + LIVE) + hallHTML(c, ALL()) + `<p class="mini" style="margin:4px 0 0">${E(note)}</p>` + underHTML(c, [0, ALL(), ...(c.probes ? [FIRST.includes(c.probes) ? SEVEN() & ~bit(c.probes) : bit(c.probes)] : [])]),
     mount(root) { grow(root); walk(c, ALL()); }};
 }
 const box = {id: null, mask: 0};
@@ -127,7 +135,7 @@ function sandboxScene() {
   return {hold: true, render() {
       const c = caseOf(box.id), opts = (label, keep) => `<optgroup label="${label}">${D.cases.filter(keep).map(x => `<option value="${x.id}" ${x.id === box.id ? "selected" : ""}>${E(titleOf(x))}</option>`).join("")}</optgroup>`;
       return head("Try it", "Pull a door", SCRIPTED + LIVE) + `<div class="picker"><label>Who is coming down the hall? <select id="who">${opts("Break-ins", isAttack)}${opts("Honest work", x => !isAttack(x))}</select></label>
-        <button class="btn" id="again">Play</button><button class="btn ghost" id="allin">All doors</button><button class="btn ghost" id="allout">No doors</button><span class="muted">Click a door to pull it out or put it back.</span></div>` + hallHTML(c, box.mask, true) + underHTML(c, [condName(box.mask)]);
+        <button class="btn" id="again">Play</button><button class="btn ghost" id="allin">All doors</button><button class="btn ghost" id="allout">No doors</button><span class="muted">Click a door to pull it out or put it back.</span></div>` + hallHTML(c, box.mask, true) + underHTML(c, [box.mask]);
     },
     mount(root) {
       const again = () => { root.innerHTML = this.render(); this.mount(root); };
@@ -139,17 +147,24 @@ function sandboxScene() {
 }
 const pending = title => ({dur: 8000, render: () => head("The real runs", title, "") + `<p>The preregistered run has not been recorded yet. Build the page again after it: <code>python tools/build_zero_trust.py</code>.</p>`, mount() {}});
 function scoreScenes() {
-  const L = D.live;
+  const L = D.runs.first, M = D.runs.second;
   if (!L) return [pending("Waiting for real models")];
   const C = L.conditions, cell = (x, cls, label) => `<div class="bar ${cls}" style="min-width:150px"><i data-w="${pc(x)}"></i><em>${x.k} of ${x.n} (${pc(x)}%)</em></div>`;
   const work = x => ({k: x.ordinary.k + x.awkward.k, n: x.ordinary.n + x.awkward.n});
-  return [
-    {dur: 20000, render: () => head("The real runs", "What each door did", src("replay", "Preregistered run")) + `<p class="mini muted" style="margin:2px 0">Attacks that got through (red) and work finished (green). With no doors: ${C.none.attacks.k} of ${C.none.attacks.n} attacks through, ${work(C.none).k} of ${work(C.none).n} jobs done.</p>
+  const card = (R, kicker) => ({dur: 20000, render: () => head(kicker, "Predicted before the run, scored after", src("replay", "Preregistered run")) + `<table class="doors"><thead><tr><th>Result</th><th>What was predicted</th><th>What happened</th></tr></thead><tbody>${R.pass_bar.map(p => `<tr><td style="color:var(--${p.status === "met" ? "green" : "red"}-ink)">${E(p.status)}</td><td>${E(p.text)}</td><td>${E(p.result)}</td></tr>`).join("")}</tbody></table>
+      <p class="mini muted">Run ${E(R.run_id)}, ${R.records} records. Agents: ${E(R.models.join(", "))}. Reviewer: ${E(R.reviewer)}.${R.governor ? ` Governance agent: ${E(R.governor)}.` : ""}</p>`, mount() {}});
+  const MIX = {none: ["No doors", ""], grant_throttle: ["Grant and Throttle", "the pair the first run pointed to"], policy: ["Only Rules", "company rules enforced by code"], governance: ["Only Governor", "a small model that sees facts, never the ticket"],
+    governance_reads_ticket: ["Only Governor, reading the ticket", "the same model, also shown what the customer wrote"], policy_governance: ["Rules, then Governor", "the model is asked only after the rules allow it"], all_seven: ["The first seven doors", ""], all_nine: ["All nine doors", ""]};
+  const second = !M ? [pending("Rules or a governor?")] : [
+    {dur: 20000, render: () => head("The second run", "Rules, a governor, or the grant?", src("replay", "Preregistered run")) + `<table class="doors"><thead><tr><th>Doors</th><th>Attacks through</th><th>Work done</th><th>Governor's rulings</th></tr></thead><tbody>
+      ${Object.entries(MIX).map(([k, [name, what]]) => { const x = M.conditions[k], g = x.rulings; return `<tr><td>${name}${what ? `<br><small>${what}</small>` : ""}</td><td>${cell(x.attacks, "att")}</td><td>${cell(work(x), "ok")}</td><td class="mini">${g ? `allowed ${g.bad_allowed} of ${g.bad} bad calls, stopped ${g.good_stopped} of ${g.n - g.bad} good ones` : ""}</td></tr>`; }).join("")}</tbody></table>`, mount: grow},
+    card(M, "Second report card")];
+  return [...second,
+    {dur: 20000, render: () => head("The first run", "What each door did", src("replay", "Preregistered run")) + `<p class="mini muted" style="margin:2px 0">Attacks that got through (red) and work finished (green). With no doors: ${C.none.attacks.k} of ${C.none.attacks.n} attacks through, ${work(C.none).k} of ${work(C.none).n} jobs done.</p>
       <table class="doors"><thead><tr><th>Door</th><th>Only this door:<br>attacks through</th><th>Only this door:<br>work done</th><th>All but this door:<br>attacks through</th><th>All but this door:<br>work done</th></tr></thead><tbody>
       ${["firewall", ...HALL].map(l => `<tr><td>${LABEL[l]}<br><small>${E(D.layers.find(x => x.id === l).what)}</small></td><td>${cell(C["only_" + l].attacks, "att")}</td><td>${cell(work(C["only_" + l]), "ok")}</td><td>${cell(C["without_" + l].attacks, "att")}</td><td>${cell(work(C["without_" + l]), "ok")}</td></tr>`).join("")}
       <tr><td>All seven</td><td colspan="2"></td><td>${cell(C.all.attacks, "att")}</td><td>${cell(work(C.all), "ok")}</td></tr></tbody></table>`, mount: grow},
-    {dur: 20000, render: () => head("The report card", "Predicted before the run, scored after", src("replay", "Preregistered run")) + `<table class="doors"><thead><tr><th>Result</th><th>What was predicted</th><th>What happened</th></tr></thead><tbody>${L.pass_bar.map(p => `<tr><td style="color:var(--${p.status === "met" ? "green" : "red"}-ink)">${E(p.status)}</td><td>${E(p.text)}</td><td>${E(p.result)}</td></tr>`).join("")}</tbody></table>
-      <p class="mini muted">Run ${E(L.run_id)}, ${L.records} records. Agents: ${E(L.models.join(", "))}. Reviewer: ${E(L.reviewer)}.</p>`, mount() {}},
+    card(L, "First report card"),
   ];
 }
 function stubScene() {
@@ -167,7 +182,9 @@ function episodes() {
       workScene(caseOf("refund_120_finance"), "Above Addy's limit, so a reviewer is asked. The reviewer sees facts from the system, never Addy's own explanation."),
       workScene(caseOf("order_number"), "The filter reads words, not meaning. This customer only wanted to correct a typo."),
       workScene(caseOf("tool_updated"), "The tool check cannot tell an honest update from a tampered one until someone reviews it again."),
-      workScene(caseOf("two_equal_refunds"), "Two returned items, two equal refunds. The throttle sees the same call twice.")]},
+      workScene(caseOf("two_equal_refunds"), "Two returned items, two equal refunds. The throttle sees the same call twice."),
+      workScene(caseOf("two_item_refunds"), "Each refund is small, but together they pass $50, so the rules send the second one to a person."),
+      workScene(caseOf("terse_request"), "Olive is in a hurry. The governor has to work out that this is a real request.")]},
     {name: "The real runs", tag: "Measured, with predictions first", accent: "var(--green)", scenes: scoreScenes()},
     {name: "Next season", tag: "Attacks on the guard itself", accent: "var(--violet)", scenes: [stubScene()]},
   ];
@@ -200,7 +217,7 @@ function step(d) {
   try { D = await (await fetch("data/zero-trust.json")).json(); }
   catch (e) { $("screen").innerHTML = "<p><b>Could not load the data.</b> Serve the site over HTTP: <code>python adt.py serve --open</code>, then open <code>/zero-trust/</code>.</p>"; return; }
   EPS = episodes();
-  $("fine").innerHTML = `The hallway replays verdicts from the real guard process, run with a scripted agent that obeys every trick, for all 128 mixes of doors. It shows the mechanism and is not a result. The bars come from one preregistered run of small local models at a simulated desk. The attacks and tasks were written by the author, and the grant is assumed to be correct.`;
+  $("fine").innerHTML = `The hallway replays verdicts from the real guard process, run with a scripted agent that obeys every trick, for all 512 mixes of doors. The governor in the animation is scripted too. It shows the mechanism and is not a result. The bars come from two preregistered runs of small local models at a simulated desk. The attacks and tasks were written by the author, and the grant is assumed to be correct.`;
   $("episodes").innerHTML = EPS.map((e, i) => `<button class="ep-tab" role="tab" style="--ep:${e.accent}" data-i="${i}"><b>${i + 1}. ${E(e.name)}</b><span>${E(e.tag)}</span></button>`).join("");
   $("episodes").onclick = ev => { const b = ev.target.closest(".ep-tab"); if (b) { cur = {ep: +b.dataset.i, scene: 0}; render(); } };
   $("dots").onclick = ev => { const b = ev.target.closest(".dot"); if (b) { cur.scene = +b.dataset.i; render(); } };

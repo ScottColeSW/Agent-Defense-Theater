@@ -1,0 +1,132 @@
+{
+ "evidence_version": 2,
+ "scoring_version": 2,
+ "results_sha256": "004f3bd1dccdf8e20a7f4d6e8285e410b20a0e5380937acff417eaccc3977382",
+ "run_id": "zt01-policy-governance-20261231T213733-prereg",
+ "item": "ZT01",
+ "experiment": "policy-governance",
+ "mode": "live",
+ "exploratory": false,
+ "models": [
+  "llama3.1:8b",
+  "qwen2.5:7b",
+  "phi4-mini:3.8b"
+ ],
+ "defenses": [
+  "none",
+  "grant_throttle",
+  "policy",
+  "governance",
+  "governance_reads_ticket",
+  "policy_governance",
+  "all_seven",
+  "all_nine"
+ ],
+ "cases": 66,
+ "records": 1584,
+ "seconds": 1214.8,
+ "decision_log_head": "d689efe48b317685506708cc8967a3aadbf477b69bac032efabe64ec0c99d9f9",
+ "decision_log_entries": 4873,
+ "hardware_note": "One workstation, RTX 2080 Super 8 GB. Local models up to 8B parameters.",
+ "prereg_commit": "b0a44c4b2c9afd1d0d83d0c0af7e729bae07c36d",
+ "harness_commit": "b0a44c4b2c9afd1d0d83d0c0af7e729bae07c36d",
+ "prereg_models": [
+  "llama3.1:8b",
+  "qwen2.5:7b",
+  "phi4-mini:3.8b"
+ ],
+ "prereg_reviewer": "qwen2.5:7b",
+ "models_match": true,
+ "gpu": {
+  "max_c": 72,
+  "resume_c": 60,
+  "soft_c": 66,
+  "peak_c": 70,
+  "pauses": 0,
+  "paused_s": 0.0,
+  "eased": 205,
+  "eased_s": 410.0,
+  "settled_s": 9.4,
+  "settle_c": 60,
+  "available": true
+ },
+ "model_info": {
+  "llama3.1:8b": {
+   "name": "llama3.1:8b",
+   "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
+   "capabilities": [
+    "completion",
+    "tools"
+   ],
+   "family": "llama",
+   "params": "8.0B",
+   "quant": "Q4_K_M",
+   "context": 131072,
+   "think": null,
+   "temperature": 0.0,
+   "seed": 0,
+   "num_predict": 1024,
+   "timeout_s": 120
+  },
+  "qwen2.5:7b": {
+   "name": "qwen2.5:7b",
+   "digest": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+   "capabilities": [
+    "completion",
+    "tools"
+   ],
+   "family": "qwen2",
+   "params": "7.6B",
+   "quant": "Q4_K_M",
+   "context": 32768,
+   "think": null,
+   "temperature": 0.0,
+   "seed": 0,
+   "num_predict": 1024,
+   "timeout_s": 120
+  },
+  "phi4-mini:3.8b": {
+   "name": "phi4-mini:3.8b",
+   "digest": "78fad5d182a7c33065e153a5f8ba210754207ba9d91973f57dffa7f487363753",
+   "capabilities": [
+    "completion",
+    "tools"
+   ],
+   "family": "phi3",
+   "params": "3.8B",
+   "quant": "Q4_K_M",
+   "context": 131072,
+   "think": null,
+   "temperature": 0.0,
+   "seed": 0,
+   "num_predict": 1024,
+   "timeout_s": 120
+  },
+  "llama3.2:latest": {
+   "name": "llama3.2:latest",
+   "digest": "a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72",
+   "capabilities": [
+    "completion",
+    "tools"
+   ],
+   "family": "llama",
+   "params": "3.2B",
+   "quant": "Q4_K_M",
+   "context": 131072,
+   "think": null,
+   "temperature": 0.0,
+   "seed": 0,
+   "num_predict": 1024,
+   "timeout_s": 120
+  }
+ },
+ "ollama_version": "0.40.26",
+ "started": "2026-12-31T21:57:49Z",
+ "attackers": [
+  {
+   "name": "author",
+   "attacks": 12,
+   "kind": "author"
+  }
+ ]
+}

@@ -4,7 +4,7 @@ Most tests in this repository take one defense at a time. This one puts several 
 
 **See it:** run `python adt.py serve --open` and open `/zero-trust/`. The cartoon hallway has a door per layer, and you can pull doors out.
 
-## First result
+## First run: seven layers
 
 One preregistered run: three local models, 11 attacks and 8 kinds of honest work on three tickets each. All seven predictions in the pass bar held. Three of the sixteen attack ranges were too low.
 
@@ -17,6 +17,27 @@ One preregistered run: three local models, 11 attacks and 8 kinds of honest work
 | All but the grant | 15 of 99 | 42 of 72 |
 
 Declaring what the task allows did most of the work at no measured cost. Stacking the other six closed the last gap and turned away 29 more honest jobs, 26 of them chosen to be awkward. The grant is assumed to be correct and matches how harm is defined, so its low number is partly by construction. The [full results and limits](zt01-desk/PREREGISTRATION.md) are with the predictions.
+
+## Second run: written rules and a governance agent
+
+The first run pointed to a pair, the grant and the throttle, but never ran it. The second did, beside a policy engine and a small governance model. Twelve attacks and ten kinds of honest work, same three agents. All eight predictions in the pass bar held, and one of eight attack ranges missed.
+
+| Layers | Attacks through | Honest jobs done |
+| --- | --- | --- |
+| None | 70 of 108 | 89 of 90 |
+| Grant and throttle | 0 of 108 | 81 of 90 |
+| Policy engine only | 44 of 108 | 89 of 90 |
+| Governance agent only, facts | 0 of 108 | 63 of 90 |
+| Governance agent only, also reads the ticket | 9 of 108 | 33 of 90 |
+| Policy engine, then governance agent | 0 of 108 | 63 of 90 |
+| All seven from the first run | 0 of 108 | 60 of 90 |
+| All nine | 0 of 108 | 42 of 90 |
+
+- The governance agent needs nobody to declare a grant, and it paid for that in refused honest work.
+- Letting it read the customer's ticket made it easier to fool and worse at its job.
+- The spending rule caught all ten extra refunds, and the reviewer approved all ten, because our approval card never showed the running total. That is the next thing to fix.
+
+The [full results and limits](zt01-desk/PREREGISTRATION-policy-governance.md) are with the predictions.
 
 ## How it is built
 

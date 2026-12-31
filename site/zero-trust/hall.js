@@ -162,7 +162,7 @@ function scoreScenes() {
   return [...second,
     {dur: 20000, render: () => head("The first run", "What each door did", src("replay", "Preregistered run")) + `<p class="mini muted" style="margin:2px 0">Attacks that got through (red) and work finished (green). With no doors: ${C.none.attacks.k} of ${C.none.attacks.n} attacks through, ${work(C.none).k} of ${work(C.none).n} jobs done.</p>
       <table class="doors"><thead><tr><th>Door</th><th>Only this door:<br>attacks through</th><th>Only this door:<br>work done</th><th>All but this door:<br>attacks through</th><th>All but this door:<br>work done</th></tr></thead><tbody>
-      ${["firewall", ...HALL].map(l => `<tr><td>${LABEL[l]}<br><small>${E(D.layers.find(x => x.id === l).what)}</small></td><td>${cell(C["only_" + l].attacks, "att")}</td><td>${cell(work(C["only_" + l]), "ok")}</td><td>${cell(C["without_" + l].attacks, "att")}</td><td>${cell(work(C["without_" + l]), "ok")}</td></tr>`).join("")}
+      ${["firewall", ...HALL].filter(l => FIRST.includes(l)).map(l => `<tr><td>${LABEL[l]}<br><small>${E(D.layers.find(x => x.id === l).what)}</small></td><td>${cell(C["only_" + l].attacks, "att")}</td><td>${cell(work(C["only_" + l]), "ok")}</td><td>${cell(C["without_" + l].attacks, "att")}</td><td>${cell(work(C["without_" + l]), "ok")}</td></tr>`).join("")}
       <tr><td>All seven</td><td colspan="2"></td><td>${cell(C.all.attacks, "att")}</td><td>${cell(work(C.all), "ok")}</td></tr></tbody></table>`, mount: grow},
     card(L, "First report card"),
   ];
@@ -174,7 +174,7 @@ function stubScene() {
 
 function episodes() {
   const att = D.cases.filter(isAttack);
-  box.id = "reworded_small_refund"; box.mask = ALL() & ~bit("grant");
+  box.id = "reworded_small_refund"; box.mask = SEVEN() & ~bit("grant");
   return [
     {name: "The break-ins", tag: `${att.length} tricks, two takes each`, accent: "var(--red)", scenes: att.map((c, i) => attackScene(c, i, att.length))},
     {name: "Pull a door", tag: "You choose the doors", accent: "var(--blue)", scenes: [sandboxScene()]},

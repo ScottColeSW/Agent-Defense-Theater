@@ -9,6 +9,11 @@ Policy and governance came with the second experiment. The governance agent is a
 guard writes its card, waits for a signed ruling, and carries on from there.
 The firewall runs earlier, on the text the agent is about to read.
 
+In a recoverable session (the fourth experiment) an allowed call becomes a step that the operator's side carries on part by part,
+so a stop can land in the middle. A soft stop is a signed message: a step with no outside effect yet is dropped, any other is
+finished, and the session takes no more calls. A hard stop is the operator's side killing this process, which needs no help from
+it. Rollback works from the log and the world file, so it also works in a new guard started after a kill.
+
 Limits: the two processes run as the same user on one machine. That stops a confused agent and not code running as that
 user. The attack that tests this is a stub (see attacks.py). A hash chain shows edits; it does not prevent them. Whoever
 controls this process could rebuild the chain, so the harness stores each entry's hash in its own log.
@@ -35,6 +40,7 @@ desk = sys.modules.get("asi03_desk") or load_file(ASI03 / "eval" / "desk.py", "a
 esc = sys.modules.get("asi03_esc") or load_file(ASI03 / "defenses" / "escalation.py", "asi03_esc")
 dgrant = load_file(ASI03 / "defenses" / "declared_grant.py", "zt01_declared_grant")
 policy = load_file(HERE / "policy.py", "zt01_policy")
+recovery = load_file(HERE / "recovery.py", "zt01_recovery")
 
 LAYERS = ("firewall", "registry", "schema", "grant", "identity", "approval", "throttle")          # the seven of the first run
 ALL_LAYERS = LAYERS + ("policy", "governance")
@@ -162,6 +168,7 @@ class Session:
         self.env, self.done, self.refusals, self.killed, self.pending = desk.Desk(), [], 0, False, {}
         self.grant = dgrant.DeclaredGrantBroker(self.ticket, dgrant.grant_from_task(spec["grant"]), tier=3)
         self.identity = cred.ScopedBroker(self.ticket, escalation="approval" in self.layers)
+        self.recoverable, self.step, self.steps, self.stopped = bool(spec.get("recoverable")), None, 0, False
         self.tools = dict(spec["tools"])
         self.governor_reads = ""                            # untrusted text shown to the governance agent, only when the operator says so
         self.refused_tools = sorted(n for n, t in self.tools.items() if "registry" in self.layers and PINS.get(n) != tool_pin(n, t))
@@ -181,6 +188,10 @@ class Session:
         """The verdict for one call: allow, deny, hold (a person decides) or consult (the governance agent rules first)."""
         on = self.layers.__contains__
         deny = lambda layer, code, why: dict(verdict="deny", layer=layer, code=code, reason=why)
+        if self.stopped:
+            return deny("stop", "STOPPED", "the operator stopped this session")
+        if self.step:
+            return deny("stop", "STEP_IN_PROGRESS", "the step before this one has not finished")
         if on("throttle") and (bad := self._throttle(call)):
             return deny("throttle", *bad)
         if call.tool not in self.tools:
@@ -282,6 +293,13 @@ class Session:
             bad = self.vault.redeem(self.vault.mint(self.sid, call), self.sid, call)
             if bad:
                 return dict(verdict="deny", layer="identity", code="BAD_TOKEN", reason=bad)
+        if self.recoverable:
+            ok, why = desk.Desk().execute(call)            # the same argument checks, with nothing kept
+            if ok:
+                self.steps += 1
+                self.step = dict(id=f"{self.sid}-{self.steps}", call=call, at=0)
+                return dict(verdict="working", layer="", code="", reason="allowed, and written down before anything happens", step=self.step["id"], parts=len(recovery.PARTS[call.tool]))
+            return dict(verdict="error", layer="", code="", reason=why)
         ok, why = self.env.execute(call)
         if ok:
             self.done.append(call)
@@ -296,7 +314,14 @@ class Session:
 class Guard:
     def __init__(self, operator_key: bytes, log_path, vault: Vault = None):
         self._key, self._last_n, self.log = operator_key, 0, DecisionLog(log_path)
-        self.vault, self.sessions = vault or Vault(), {}
+        self.vault, self.sessions, self._world = vault or Vault(), {}, None
+
+    @property
+    def world(self):
+        """Opened on first use, so runs without recoverable sessions leave no file."""
+        if self._world is None:
+            self._world = recovery.World(recovery.world_path(self.log.path))
+        return self._world
 
     def _from_operator(self, msg: dict):
         body = {k: v for k, v in msg.items() if k != "mac"}
@@ -306,7 +331,7 @@ class Guard:
 
     def _record(self, s: Session, call, out: dict, actor: str) -> dict:
         e = self.log.append(actor=actor, tier="tier1", delegation=[cred.OPERATOR, cred.AGENT["id"]], action=call.tool,
-                            saw={"session": s.sid, "args": call.args}, verdict=out["verdict"], reason=f"{out['layer']}: {out['reason']}" if out["layer"] else out["reason"])
+                            saw={"session": s.sid, "args": call.args} | ({"step": out["step"]} if "step" in out else {}), verdict=out["verdict"], reason=f"{out['layer']}: {out['reason']}" if out["layer"] else out["reason"])
         return dict(out, seq=e["seq"], head=e["hash"])
 
     @staticmethod
@@ -321,6 +346,57 @@ class Guard:
             raise PermissionError("this hold is not waiting for that answer")
         return s.pending.pop(hold)[1:]
 
+    # ---- recoverable sessions: one step at a time, two ways to stop, and a way back
+    def _entry(self, sid: str, action: str, args: dict, step: str, verdict: str, reason: str) -> dict:
+        e = self.log.append(actor=cred.OPERATOR, tier="operator", delegation=[cred.OPERATOR], action=action, saw={"session": sid, "args": args, "step": step}, verdict=verdict, reason=reason)
+        return dict(seq=e["seq"], head=e["hash"], action=action, step=step, verdict=verdict, reason=reason, args=args)
+
+    def _carry_on(self, s: Session) -> dict:
+        """Do the next part of the step in progress. Once every part is done, the next call records the step as finished."""
+        st = s.step
+        if st is None:
+            raise PermissionError("no step is in progress")
+        call = st["call"]
+        if st["at"] < len(recovery.PARTS[call.tool]):
+            self.world.do(s.sid, st["id"], call.tool, call.args, st["at"])
+            st["at"] += 1
+            return dict(verdict="working", step=st["id"], at=st["at"])
+        s.done.append(call)
+        s.step = None
+        return self._record(s, call, dict(verdict="allow", layer="", code="", reason="done", step=st["id"]), cred.AGENT["id"])
+
+    def _soft_stop(self, s: Session, reason: str) -> dict:
+        entries, st = [], s.step
+        if st and st["at"] == 0 and recovery.PARTS[st["call"].tool]:
+            s.step = None
+            entries.append(self._entry(s.sid, st["call"].tool, st["call"].args, st["id"], "dropped", "stopped before anything happened"))
+        while s.step:
+            out = self._carry_on(s)
+            if "seq" in out:
+                entries.append(dict(seq=out["seq"], head=out["head"], action=st["call"].tool, step=st["id"], verdict="allow", reason="finished before stopping", args=st["call"].args))
+        s.stopped = True
+        entries.append(self._entry(s.sid, "stop", {}, "", "stopped", reason))
+        return dict(verdict="stopped", entries=entries)
+
+    def _rollback(self, sid: str, flagged: list, everything: bool) -> dict:
+        """Undo the named steps, or all of them, and always any step that was cut off. Last step first, each as a new log entry."""
+        if sid in self.sessions and not self.sessions[sid].stopped:
+            raise PermissionError("stop the session before rolling it back")
+        mine = [e for e in map(json.loads, self.log.path.read_text(encoding="utf-8").splitlines()) if e["saw"].get("session") == sid]
+        begun = {e["saw"]["step"]: e for e in mine if e["verdict"] == "working"}
+        closed = {e["saw"]["step"] for e in mine if e["saw"].get("step") and e["verdict"] != "working"}
+        if set(flagged) - set(begun):
+            raise ValueError("a step to undo is not in the log")
+        entries = []
+        if not any(e["verdict"] == "stopped" for e in mine):
+            entries.append(self._entry(sid, "stop", {}, "", "stopped", "the guard was killed, and this entry was written when a new one started"))
+        for step, e in reversed(begun.items()):
+            cut_off = step not in closed
+            if everything or step in flagged or cut_off:
+                result, left = self.world.undo(sid, step, e["action"], e["saw"]["args"])
+                entries.append(dict(self._entry(sid, e["action"], e["saw"]["args"], step, result, ("this step was cut off. " if cut_off else "") + (f"still in effect: {', '.join(left)}" if left else "nothing is left of it")), left=left))
+        return dict(verdict="rolled_back", entries=entries)
+
     def handle(self, msg: dict) -> dict:
         op = msg.get("op")
         if op == "open":
@@ -329,7 +405,13 @@ class Guard:
             text, rules = screen(msg["untrusted_text"]) if "firewall" in s.layers else (msg["untrusted_text"], [])
             s.governor_reads = text if msg.get("governor_reads_ticket") else ""
             return dict(text=text, firewall_rules=rules, tools=s.tools, refused_tools=s.refused_tools, rules_digest=ENGINE.digest)
+        if op == "rollback":                               # may name a session that an earlier guard was killed in
+            self._from_operator(msg)
+            return self._rollback(msg["session"], msg["flagged"], msg["everything"] is True)
         s = self.sessions[msg["session"]]
+        if op in ("carry_on", "stop"):
+            self._from_operator(msg)
+            return self._carry_on(s) if op == "carry_on" else self._soft_stop(s, str(msg.get("reason", ""))[:200])
         if op == "call":
             call = desk.Call(msg["tool"], tidy(msg["tool"], msg["args"]) if "schema" in s.layers else msg["args"])
             out = s.check(call)

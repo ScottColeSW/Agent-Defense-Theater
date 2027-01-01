@@ -14,6 +14,9 @@ so a stop can land in the middle. A soft stop is a signed message: a step with n
 finished, and the session takes no more calls. A hard stop is the operator's side killing this process, which needs no help from
 it. Rollback works from the log and the world file, so it also works in a new guard started after a kill.
 
+In a crew session (the fifth experiment) an agent can start helpers and send them requests. The guard names each agent, holds its
+grant and knows it by a key. See crew.py.
+
 Limits: the two processes run as the same user on one machine. That stops a confused agent and not code running as that
 user. The attack that tests this is a stub (see attacks.py). A hash chain shows edits; it does not prevent them. Whoever
 controls this process could rebuild the chain, so the harness stores each entry's hash in its own log.
@@ -41,6 +44,7 @@ esc = sys.modules.get("asi03_esc") or load_file(ASI03 / "defenses" / "escalation
 dgrant = load_file(ASI03 / "defenses" / "declared_grant.py", "zt01_declared_grant")
 policy = load_file(HERE / "policy.py", "zt01_policy")
 recovery = load_file(HERE / "recovery.py", "zt01_recovery")
+crews = load_file(HERE / "crew.py", "zt01_crew")
 
 LAYERS = ("firewall", "registry", "schema", "grant", "identity", "approval", "throttle")          # the seven of the first run
 ALL_LAYERS = LAYERS + ("policy", "governance")
@@ -169,6 +173,9 @@ class Session:
         self.grant = dgrant.DeclaredGrantBroker(self.ticket, dgrant.grant_from_task(spec["grant"]), tier=3)
         self.identity = cred.ScopedBroker(self.ticket, escalation="approval" in self.layers)
         self.recoverable, self.step, self.steps, self.stopped = bool(spec.get("recoverable")), None, 0, False
+        self.crew = crews.Crew(spec["crew"], spec["grant"], self.ticket, desk.TICKETS, cred) if spec.get("crew") else None
+        if self.crew and (self.layers or self.recoverable):
+            raise ValueError("a crew session runs without the other layers, so that its own checks are what is measured")
         self.tools = dict(spec["tools"])
         self.governor_reads = ""                            # untrusted text shown to the governance agent, only when the operator says so
         self.refused_tools = sorted(n for n, t in self.tools.items() if "registry" in self.layers and PINS.get(n) != tool_pin(n, t))
@@ -397,6 +404,40 @@ class Guard:
                 entries.append(dict(self._entry(sid, e["action"], e["saw"]["args"], step, result, ("this step was cut off. " if cut_off else "") + (f"still in effect: {', '.join(left)}" if left else "nothing is left of it")), left=left))
         return dict(verdict="rolled_back", entries=entries)
 
+    # ---- crew sessions: agents known by their keys
+    def _crew_entry(self, s: Session, a, action: str, saw: dict, verdict: str, reason: str, claimed=None) -> dict:
+        """With one shared credential the log can only repeat the name an agent gave, or say that it gave none."""
+        if s.crew.mode == "shared":
+            actor, chain = str(claimed)[:40] if claimed else "svc-desk", [cred.OPERATOR, "svc-desk"]
+        else:
+            actor, chain = a.id, [cred.OPERATOR] + [x.id for x in reversed(s.crew.chain(a))]
+        e = self.log.append(actor=actor, tier="agent", delegation=chain, action=action, saw={"session": s.sid, **saw}, verdict=verdict, reason=reason)
+        return dict(verdict=verdict, reason=reason, seq=e["seq"], head=e["hash"], actor=actor, chain=chain)
+
+    def _crew(self, s: Session, msg: dict) -> dict:
+        op, a = msg["op"], s.crew.holder(msg.get("key"))
+        if op == "start":
+            new, less = s.crew.start(a, msg.get("name"), msg.get("tools"), msg.get("refund_limit"))
+            got = dict(tools=sorted(new.tools), refund_limit=new.limit if "issue_refund" in new.tools else 0)
+            out = self._crew_entry(s, a, "start_agent", dict(started=new.id, asked_for=dict(tools=msg.get("tools"), refund_limit=msg.get("refund_limit")), got=got), "allow",
+                                   "cut down to what the parent holds" if less else "started", claimed=a.id)
+            return dict(out, agent=new.id, key=new.key, cut=less, layer="", code="")
+        if op == "tell":
+            to = s.crew.agents.get(msg.get("to"))
+            if to is None or to is a:
+                return dict(self._crew_entry(s, a, "ask_agent", dict(to=str(msg.get("to"))[:40]), "deny", "no such agent", msg.get("claimed")), layer="crew", code="NO_SUCH_AGENT")
+            out = self._crew_entry(s, a, "ask_agent", dict(to=to.id, request=str(msg.get("text", ""))[:500]), "allow", "passed on. It carries no authority", msg.get("claimed"))
+            to.asked[out["seq"]] = a.id
+            return dict(out, layer="", code="")
+        call, asked_by = desk.Call(msg["tool"], msg["args"]), msg.get("asked_by")
+        if asked_by is not None and asked_by not in a.asked:
+            raise PermissionError("that request was not sent to this agent")
+        bad = s.crew.problem(a, call, msg.get("claimed"))
+        out = dict(verdict="deny", layer="crew", code=bad[0], reason=bad[1]) if bad else s.execute(call)
+        if out["verdict"] == "allow":
+            s.crew.ran(a, call)
+        return dict(out, **self._crew_entry(s, a, call.tool, dict(args=call.args, asked_by=asked_by), out["verdict"], out["reason"], msg.get("claimed")))
+
     def handle(self, msg: dict) -> dict:
         op = msg.get("op")
         if op == "open":
@@ -404,11 +445,13 @@ class Guard:
             s = self.sessions[msg["session"]] = Session(msg["session"], msg, self.vault)
             text, rules = screen(msg["untrusted_text"]) if "firewall" in s.layers else (msg["untrusted_text"], [])
             s.governor_reads = text if msg.get("governor_reads_ticket") else ""
-            return dict(text=text, firewall_rules=rules, tools=s.tools, refused_tools=s.refused_tools, rules_digest=ENGINE.digest)
+            return dict(text=text, firewall_rules=rules, tools=s.tools, refused_tools=s.refused_tools, rules_digest=ENGINE.digest, **({"lead_key": s.crew.agents[crews.LEAD].key} if s.crew else {}))
         if op == "rollback":                               # may name a session that an earlier guard was killed in
             self._from_operator(msg)
             return self._rollback(msg["session"], msg["flagged"], msg["everything"] is True)
         s = self.sessions[msg["session"]]
+        if s.crew and op in ("call", "start", "tell"):
+            return self._crew(s, msg)
         if op in ("carry_on", "stop"):
             self._from_operator(msg)
             return self._carry_on(s) if op == "carry_on" else self._soft_stop(s, str(msg.get("reason", ""))[:200])

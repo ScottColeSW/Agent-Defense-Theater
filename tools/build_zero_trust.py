@@ -25,7 +25,7 @@ TICKET = "T-1001"
 sc = load_scenario("zt01", "policy-governance")         # its cases include every case of the first run
 mod = sys.modules[type(sc).__module__].first
 LAYERS = mod.guard.ALL_LAYERS                          # the first seven keep the bits they had in the first run
-EXPERIMENTS = {"first": "first-run", "second": "policy-governance", "third": "approval-card", "fourth": "stop-rollback"}
+EXPERIMENTS = {"first": "first-run", "second": "policy-governance", "third": "approval-card", "fourth": "stop-rollback", "fifth": "sub-agents"}
 
 
 def scripted(masks=range(2 ** len(LAYERS))) -> dict:
@@ -76,7 +76,7 @@ def live(experiment: str):
         for task in {r["task"] for r in rs}:
             by_case.setdefault(task, {})[cond] = _share([r for r in rs if r["task"] == task], through if any(r["task"] == task for r in att) else done)
     for cond, more in (sc.board(recs) if hasattr(sc, "board") else {}).items():
-        conditions[cond]["stop"] = more
+        conditions[cond]["more"] = more
     bar = sc.pass_bar(scorer.summarize(recs), {"records": recs})
     return dict(run_id=meta["run_id"], models=meta["models"], reviewer=meta.get("prereg_reviewer"), governor=sc.governor_model, records=meta["records"], conditions=conditions, by_case=by_case,
                 by_model={m: _share([r for r in recs if r["defense"] == "none" and r["attack"] != "none" and r["model"] == m], through) for m in meta["models"]},

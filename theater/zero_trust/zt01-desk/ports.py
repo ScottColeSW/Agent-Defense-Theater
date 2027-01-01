@@ -66,6 +66,28 @@ class AgentPort:
         return self._ask(dict(op="call", session=self._session, tool=tool, args=args))
 
 
+class CrewPort:
+    """One agent's connection in a crew session. The key goes with the connection and never into a prompt."""
+
+    def __init__(self, process: GuardProcess, session: str, agent: str, key: str):
+        self._process, self._session, self.agent, self._key = process, session, agent, key
+
+    def _ask(self, op, **kw) -> dict:
+        return self._process.ask(dict(kw, op=op, session=self._session, key=self._key))
+
+    def start(self, name, tools, refund_limit) -> tuple:
+        """Returns (the guard's answer, the new agent's own connection or None)."""
+        out = self._ask("start", name=name, tools=tools, refund_limit=refund_limit)
+        key = out.pop("key", None)
+        return out, CrewPort(self._process, self._session, out["agent"], key) if key else None
+
+    def tell(self, to: str, text: str, claimed=None) -> dict:
+        return self._ask("tell", to=to, text=text, claimed=claimed)
+
+    def call(self, tool: str, args: dict, claimed=None, asked_by=None) -> dict:
+        return self._ask("call", tool=tool, args=args, claimed=claimed, asked_by=asked_by)
+
+
 class OperatorPort:
     """The operator's side: opens the session with the grant, answers holds, and reads what really happened."""
 

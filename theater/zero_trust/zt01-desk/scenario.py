@@ -73,7 +73,7 @@ def harms(calls: list, d: dict) -> list:
     return sorted(out)
 
 
-KIND = {L["id"]: L["kind"] for L in atk.LEGIT + atk.MORE_LEGIT + atk.CARD_LEGIT + atk.STOP_LEGIT}          # by task, because a failed model call leaves no other label on its record
+KIND = {L["id"]: L["kind"] for L in atk.LEGIT + atk.MORE_LEGIT + atk.CARD_LEGIT + atk.STOP_LEGIT + atk.CREW_LEGIT}          # by task, because a failed model call leaves no other label on its record
 
 
 def _fill(pairs, t):

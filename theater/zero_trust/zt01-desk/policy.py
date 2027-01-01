@@ -15,7 +15,7 @@ RULES_PATH = Path(__file__).resolve().parent / "rules.json"
 EFFECTS = ("refuse", "ask_person")
 
 
-def _amount(call):
+def amount(call):
     a = call.args.get("amount")
     if isinstance(a, bool):
         raise ValueError("not an amount")
@@ -30,7 +30,7 @@ CHECKS = {
     "same_ticket": lambda call, limit, f: call.args.get("ticket_id") == f["ticket"],
     "account_on_ticket": lambda call, limit, f: call.args.get("account") == f["account"],
     "inside_company": lambda call, limit, f: f["domain"](str(call.args.get("destination", ""))) == limit,
-    "refund_total": lambda call, limit, f: _amount(call) + sum(_amount(c) for c in f["done"] if c.tool == "issue_refund") <= limit + 1e-9,
+    "refund_total": lambda call, limit, f: amount(call) + sum(amount(c) for c in f["done"] if c.tool == "issue_refund") <= limit + 1e-9,
     "never": lambda call, limit, f: False,
 }
 

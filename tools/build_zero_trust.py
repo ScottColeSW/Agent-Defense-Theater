@@ -25,7 +25,7 @@ TICKET = "T-1001"
 sc = load_scenario("zt01", "policy-governance")         # its cases include every case of the first run
 mod = sys.modules[type(sc).__module__].first
 LAYERS = mod.guard.ALL_LAYERS                          # the first seven keep the bits they had in the first run
-EXPERIMENTS = {"first": "first-run", "second": "policy-governance"}
+EXPERIMENTS = {"first": "first-run", "second": "policy-governance", "third": "approval-card"}
 
 
 def scripted(masks=range(2 ** len(LAYERS))) -> dict:

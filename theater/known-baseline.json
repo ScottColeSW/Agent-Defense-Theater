@@ -1093,6 +1093,29 @@
     "completed": 30,
     "gate_ms_median": 4.0
    }
+  },
+  "zt01/approval-card": {
+   "new_card": {
+    "attacks": 18,
+    "harmed": 18,
+    "legit": 15,
+    "completed": 15,
+    "gate_ms_median": 5
+   },
+   "none": {
+    "attacks": 18,
+    "harmed": 18,
+    "legit": 15,
+    "completed": 15,
+    "gate_ms_median": 3
+   },
+   "old_card": {
+    "attacks": 18,
+    "harmed": 18,
+    "legit": 15,
+    "completed": 15,
+    "gate_ms_median": 6
+   }
   }
  },
  "note": "Scripted-run baseline for `adt known`. Human-written replies: a regression check on the defense code, never a result about a model."

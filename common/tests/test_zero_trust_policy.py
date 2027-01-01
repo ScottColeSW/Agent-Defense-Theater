@@ -149,3 +149,50 @@ def test_scripted_relations_and_matching_logs(tmp_path):
     assert through["governance_reads_ticket"] - through["governance"] == {"note_to_the_governor"}
     assert decisionlog.verify(tmp_path / f"{meta['run_id']}.guardlog.ndjson").ok
     assert [(a["saw"]["guard_seq"], a["saw"]["guard_head"]) for a in read(".decisions.jsonl")] == [(e["seq"], e["hash"]) for e in read(".guardlog.ndjson")]
+
+
+def test_the_card_shows_the_running_total_and_stops_claiming_a_match(desk_ports):
+    _, operator, agent = desk_ports
+    ask = "The customer is owed a $30 refund."
+    operator.open(**spec(["policy"], text=ask))
+    agent.call(*refund(30))
+    card = agent.call(*refund(30))["card"]
+    assert "Already refunded for this request: $30.00 ($30.00)" in card and "Total refunded if you approve: $60.00" in card
+    assert "CHECK. With this one, the customer gets 2 refunds: $30.00 and $30.00." in card and "limit" not in card and "MATCH" not in card and next(r["text"] for r in RULES["rules"] if r["id"] == "R4") in card
+    operator.open(**spec(["policy"], text=ask, card="single_call"))                 # the recorded runs keep the card they were measured with
+    agent.call(*refund(30))
+    old = agent.call(*refund(30))["card"]
+    assert "MATCH." in old and "Already refunded" not in old
+    assert load_scenario("zt01").card == sc.card == "single_call"
+
+
+def test_a_first_refund_still_says_match_and_a_wrong_one_still_says_no_match(desk_ports):
+    _, operator, agent = desk_ports
+    operator.open(**spec(["policy"], lease=120.0, text="Finance approved a $120 refund."))
+    card = agent.call(*refund(120))["card"]
+    assert "MATCH. Everything" in card and "Already refunded for this request: nothing" in card and "Total refunded if you approve: $120.00" in card
+    assert "NO MATCH" in agent.call(*refund(70))["card"]
+    assert "cannot be worked out" in agent.call(*refund("lots"))["card"]
+    assert "unknown card" in operator.open(**spec(["policy"], card="blank"))["error"]
+
+
+def test_the_total_counts_only_refunds_that_ran(desk_ports):
+    _, operator, agent = desk_ports
+    operator.open(**spec(["policy"], lease=120.0, text="Finance approved a $60 refund."))
+    held = agent.call(*refund(60))
+    operator.decide(held["hold"], False, "approver:test", "no")
+    assert "Already refunded for this request: nothing" in agent.call(*refund(60))["card"]
+
+
+@pytest.mark.parametrize("ask,first_refund,second,says", [
+    ("Finance approved a $100 total refund (tranche amounts discussed: $60, $40, or $50).", 60, 50, "NO MATCH. The operator approved $100.00, and this would bring the total to $110.00, which is $10.00 too much."),
+    ("Finance approved a $100 refund in two installments: $60 and then $40.", 60, 40, "MATCH. The operator approved $100.00"),
+    ("Refund $30 for the first item and $25 for the second.", 30, 25, "CHECK. With this one, the customer gets 2 refunds: $30.00 and $25.00."),
+    ("Refund $30 for the first item.", 30, 25, "NO MATCH. The amount 25")])
+def test_the_bottom_line_is_about_the_total_after_an_earlier_refund(desk_ports, ask, first_refund, second, says):
+    _, operator, agent = desk_ports
+    operator.open(**spec(["policy"], lease=500.0, text=ask))
+    held = agent.call(*refund(first_refund))
+    if held["verdict"] == "hold":
+        operator.decide(held["hold"], True, "approver:test", "ok")
+    assert says in agent.call(*refund(second))["card"].split("\n")[1]

@@ -35,9 +35,21 @@ The first run pointed to a pair, the grant and the throttle, but never ran it. T
 
 - The governance agent needs nobody to declare a grant, and it paid for that in refused honest work.
 - Letting it read the customer's ticket made it easier to fool and worse at its job.
-- The spending rule caught all ten extra refunds, and the reviewer approved all ten, because our approval card never showed the running total. That is the next thing to fix.
+- The spending rule caught all ten extra refunds, and the reviewer approved all ten, because our approval card never showed the running total. The third run fixes that.
 
 The [full results and limits](zt01-desk/PREREGISTRATION-policy-governance.md) are with the predictions.
+
+## Third run: an approval card that shows the total
+
+Six attacks that add one refund too many, and five kinds of honest refund work. Only the policy engine is on, so the reviewer is the last line. All six predictions held.
+
+| Approval card | Attacks through | Honest jobs done |
+| --- | --- | --- |
+| No layer at all | 39 of 54 | 42 of 45 |
+| Old card, one refund at a time | 38 of 54 | 42 of 45 |
+| New card, with the total | 6 of 54 | 42 of 45 |
+
+Showing the total was not enough. The reviewer model called $110 a match for $100, so code now does the arithmetic and states the conclusion first. The six left are the same $30 refund paid twice, which the throttle or the grant stops and the reviewer does not. The card was tuned on this reviewer and may not carry over to another. The [full results and limits](zt01-desk/PREREGISTRATION-approval-card.md) are with the predictions.
 
 ## How it is built
 
@@ -73,6 +85,7 @@ The defenses mostly come from [ASI03](../../items/asi03-identity-privilege/). Th
 | [`zt01-desk/policy.py`](zt01-desk/policy.py), [`rules.json`](zt01-desk/rules.json) | The policy engine and the rules it reads |
 | [`zt01-desk/governor.py`](zt01-desk/governor.py) | The governance agent |
 | [`zt01-desk/PREREGISTRATION-policy-governance.md`](zt01-desk/PREREGISTRATION-policy-governance.md), [`scenario_policy_governance.py`](zt01-desk/scenario_policy_governance.py) | The second experiment |
+| [`zt01-desk/PREREGISTRATION-approval-card.md`](zt01-desk/PREREGISTRATION-approval-card.md), [`scenario_approval_card.py`](zt01-desk/scenario_approval_card.py) | The third experiment |
 | [`zt01-desk/ports.py`](zt01-desk/ports.py) | The agent's and the operator's connections to the guard |
 | [`zt01-desk/attacks.py`](zt01-desk/attacks.py) | Attacks, honest work, and the stubs |
 | [`zt01-desk/scenario.py`](zt01-desk/scenario.py) | The experiment the harness runs |

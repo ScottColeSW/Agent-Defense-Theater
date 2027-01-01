@@ -183,7 +183,7 @@ Status means: **Stub** (plan written, nothing built), **Designed** (design exist
 - The repository was built with AI coding assistance (Claude Code). Commits carry co-author trailers.
 - The taxonomy mapping is the author's classification, not an endorsement by OWASP or MITRE.
 
-The [governance crosswalk](docs/GOVERNANCE-CROSSWALK.md) sets each measurement beside the NIST AI RMF, EU AI Act and ISO/IEC 42001 requirements it bears on, with these gaps stated. It is evidence mapped to requirements, not a compliance claim.
+The [verification crosswalk](docs/VERIFICATION-CROSSWALK.md) shows which security requirements the experiments have tested, partly tested or not touched, including all of the OWASP AISVS chapter on agents. The [governance crosswalk](docs/GOVERNANCE-CROSSWALK.md) sets each measurement beside the NIST AI RMF, EU AI Act and ISO/IEC 42001 requirements it bears on, with these gaps stated. It is evidence mapped to requirements, not a compliance claim.
 
 ## Repository
 
@@ -194,7 +194,7 @@ The [governance crosswalk](docs/GOVERNANCE-CROSSWALK.md) sets each measurement b
 | `site/` | The static site: the runner, reports, coverage and project pages |
 | `docs/` | [Methodology](docs/METHODOLOGY.md), [threat model](docs/THREAT-MODEL.md) (organized by Shostack's four questions), preregistration template, limits register, roadmap, governance crosswalk |
 | [`docs/CHECKLIST.md`](docs/CHECKLIST.md), [`docs/ROLE-QUESTIONS.md`](docs/ROLE-QUESTIONS.md), [`docs/OUTREACH.md`](docs/OUTREACH.md) | An eleven-item agent security checklist, open questions by role, and a one-page outreach summary, each answer with its caveat. A test recomputes every quoted number from the saved results |
-| `crosswalk/` | Coverage and governance mapping data |
+| `crosswalk/` | Coverage, governance and verification mapping data |
 | `theater/`, `greenroom/` | The governance model (earned trust, three oversight speeds) and the adversarial arena spec the project builds on |
 | [`blackice/`](blackice/) | Black ICE, a design for defensive counter-intrusion kept apart from the OWASP items: detect, contain, deceive, record and report on your own systems, never retaliation. Designed, with the first rung (containment under spoofed alarms) run |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md), [`docs/OPEN-WORK.md`](docs/OPEN-WORK.md) | How to get started and the rules for results, and every known gap listed as an unclaimed stub |

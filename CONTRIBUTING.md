@@ -57,7 +57,7 @@ Copy `keys.example.ini` to `keys.ini` only if you use hosted models. Git ignores
 | `items/asi01-...` to `items/asi10-...` | One folder per OWASP Agentic risk: `attacks/`, `defenses/`, `eval/`, `results/`, preregistrations |
 | `common/` | The `adt` harness, results schema, decision log, tests |
 | `docs/` | Methodology, threat model, limits register, roadmap, open work |
-| `crosswalk/` | Coverage and governance mapping data, and the OWASP LLM Top 10 reference |
+| `crosswalk/` | Coverage, governance and verification mapping data, and the OWASP LLM Top 10 reference |
 | `site/` | The static site and report viewer |
 | `blackice/`, `theater/`, `greenroom/` | Related designs and the arena spec |
 

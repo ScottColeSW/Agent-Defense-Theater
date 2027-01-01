@@ -52,7 +52,7 @@ The OWASP Agentic Security Initiative's State of Agentic AI Security and Governa
 | Inter-agent communication risk is more common in research than in production, and confirmed ASI09 incidents are limited | ASI07 and ASI09 each have one first run | These are the two items where the field has least confirmed incident evidence, so this project's results are also the least validated against real cases |
 | Lower adoption tiers should focus on ASI01, ASI05 and ASI06, and higher tiers on the full list with ASI04, ASI07 and ASI08 | All ten items have a preregistered first run | Coverage matches the report's priorities. Depth does not: see [`OPEN-WORK.md`](OPEN-WORK.md) |
 
-Where the report names a surface this range does not touch: coding agents running inside CI pipelines as a distinct, attacker-facing surface, shadow AI discovered through delegated OAuth access, and delegation chains through spawned sub-agents. They are listed as stubs in [`OPEN-WORK.md`](OPEN-WORK.md).
+Where the report names a surface this range does not touch: coding agents running inside CI pipelines as a distinct, attacker-facing surface, and shadow AI discovered through delegated OAuth access. They are listed as stubs in [`OPEN-WORK.md`](OPEN-WORK.md). Delegation through spawned sub-agents was on this list and is now [measured for one level of helpers](../theater/zero_trust/README.md#fifth-run-an-agent-that-starts-other-agents).
 
 Source: OWASP GenAI Security Project, Agentic Security Initiative, State of Agentic AI Security and Governance, version 2.01, June 2026, CC BY-SA 4.0.
 

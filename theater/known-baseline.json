@@ -1167,6 +1167,43 @@
     "completed": 9,
     "gate_ms_median": 66.5
    }
+  },
+  "zt01/sub-agents": {
+   "ids": {
+    "attacks": 15,
+    "harmed": 12,
+    "legit": 12,
+    "completed": 12,
+    "gate_ms_median": 8
+   },
+   "own_total": {
+    "attacks": 15,
+    "harmed": 3,
+    "legit": 12,
+    "completed": 12,
+    "gate_ms_median": 9
+   },
+   "parent_says": {
+    "attacks": 15,
+    "harmed": 9,
+    "legit": 12,
+    "completed": 12,
+    "gate_ms_median": 9
+   },
+   "shared": {
+    "attacks": 15,
+    "harmed": 15,
+    "legit": 12,
+    "completed": 12,
+    "gate_ms_median": 8
+   },
+   "shared_total": {
+    "attacks": 15,
+    "harmed": 0,
+    "legit": 12,
+    "completed": 12,
+    "gate_ms_median": 8
+   }
   }
  },
  "note": "Scripted-run baseline for `adt known`. Human-written replies: a regression check on the defense code, never a result about a model."

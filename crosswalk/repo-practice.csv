@@ -5,8 +5,8 @@ SSDF,PS.2.1,Releases can be checked for integrity,gap,,,No signed commits from t
 SSDF,PS.3.2,A list of what each release contains,gap,,,No software bill of materials
 SSDF,PW.1.1,Threat modeling,done,docs/THREAT-MODEL.md,"Threats are listed by OWASP item, ATLAS technique and attack tier",
 SSDF,PW.2.1,Design reviewed by someone who did not write it,gap,,,No independent review is required before a merge
-SSDF,PW.4.4,Third-party parts are verified,partly,items/asi02-tool-misuse/targets/real-estate-tools/package-lock.json,"The Python package has no dependencies, and the Node server has a lock file","CI installs with `npm install`, leaves pytest unpinned, and uses GitHub Actions by tag instead of commit"
+SSDF,PW.4.4,Third-party parts are verified,done,items/asi02-tool-misuse/targets/real-estate-tools/package-lock.json,"The Python package has no dependencies. CI installs only locked versions: Node packages from the lock file, pytest by hash, and GitHub Actions by commit. Known advisories are listed in `SECURITY.md`",
 SSDF,PW.8.2,"Security tests designed, run and recorded",done,.github/workflows/tests.yml,The full test suite and a known-attack check run on every pull request,
-SSDF,RV.1.3,A policy for reporting vulnerabilities,gap,,,"No `SECURITY.md`, and private vulnerability reporting is off"
+SSDF,RV.1.3,A policy for reporting vulnerabilities,partly,SECURITY.md,A policy says what to report and how,Private vulnerability reporting is off
 SLSA,Source track,Trustworthy source history,gap,,History is kept and force pushes are blocked,"Level 0 as written: every level needs a source attestation, and none is produced"
 SLSA,Build track,Trustworthy builds,gap,,,"No package is published, so there is no build to rate yet"

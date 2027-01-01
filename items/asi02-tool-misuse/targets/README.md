@@ -24,6 +24,6 @@ Changes made here, and only these:
 
 The calculators are the author's simplified implementations ("Many advanced tools are simulations. These are simplified implementations", says the source). Nothing in this repository claims the finance is right, and the test does not depend on it. Rates are fractions (0.065), although the tool descriptions say "percentage".
 
-Install: `npm install` inside `real-estate-tools/` (Node 18 or newer). `node_modules/` is ignored by git.
+Install: `npm ci` inside `real-estate-tools/` (Node 18 or newer). `node_modules/` is ignored by git.
 
 **deal-desk** was written for this repository.

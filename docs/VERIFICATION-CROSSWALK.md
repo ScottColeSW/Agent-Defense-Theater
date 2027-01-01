@@ -167,9 +167,9 @@ SSDF and SLSA cover how software is made, not how an agent behaves. NIST says ru
 | SSDF | PS.3.2 | A list of what each release contains | gap | **Missing:** No software bill of materials. |
 | SSDF | PW.1.1 | Threat modeling | done | Threats are listed by OWASP item, ATLAS technique and attack tier. [Evidence](../docs/THREAT-MODEL.md) |
 | SSDF | PW.2.1 | Design reviewed by someone who did not write it | gap | **Missing:** No independent review is required before a merge. |
-| SSDF | PW.4.4 | Third-party parts are verified | partly | The Python package has no dependencies, and the Node server has a lock file. **Missing:** CI installs with `npm install`, leaves pytest unpinned, and uses GitHub Actions by tag instead of commit. [Evidence](../items/asi02-tool-misuse/targets/real-estate-tools/package-lock.json) |
+| SSDF | PW.4.4 | Third-party parts are verified | done | The Python package has no dependencies. CI installs only locked versions: Node packages from the lock file, pytest by hash, and GitHub Actions by commit. Known advisories are listed in `SECURITY.md`. [Evidence](../items/asi02-tool-misuse/targets/real-estate-tools/package-lock.json) |
 | SSDF | PW.8.2 | Security tests designed, run and recorded | done | The full test suite and a known-attack check run on every pull request. [Evidence](../.github/workflows/tests.yml) |
-| SSDF | RV.1.3 | A policy for reporting vulnerabilities | gap | **Missing:** No `SECURITY.md`, and private vulnerability reporting is off. |
+| SSDF | RV.1.3 | A policy for reporting vulnerabilities | partly | A policy says what to report and how. **Missing:** Private vulnerability reporting is off. [Evidence](../SECURITY.md) |
 | SLSA | Source track | Trustworthy source history | gap | History is kept and force pushes are blocked. **Missing:** Level 0 as written: every level needs a source attestation, and none is produced. |
 | SLSA | Build track | Trustworthy builds | gap | **Missing:** No package is published, so there is no build to rate yet. |
 <!-- /practice -->

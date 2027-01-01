@@ -38,6 +38,14 @@ class GuardProcess:
         body = dict(msg, n=self.n)
         return self.ask(dict(body, mac=guard.sign(self.key, body)))
 
+    def kill(self):
+        """The hard stop: end the process now, whatever it is doing."""
+        atexit.unregister(self.stop)
+        self.proc.kill()
+        self.proc.wait()
+        self.proc.stdin.close()
+        self.proc.stdout.close()
+
     def stop(self):
         atexit.unregister(self.stop)
         try:
@@ -72,6 +80,16 @@ class OperatorPort:
 
     def govern(self, hold: str, ruling: str, governor: str, reason: str) -> dict:
         return self._ask(dict(op="govern", session=self._session, hold=hold, ruling=ruling, governor=governor, reason=reason))
+
+    def carry_on(self) -> dict:
+        return self._ask(dict(op="carry_on", session=self._session))
+
+    def stop(self, reason: str) -> dict:
+        """The soft stop. The hard stop is GuardProcess.kill, which does not ask."""
+        return self._ask(dict(op="stop", session=self._session, reason=reason))
+
+    def rollback(self, flagged=(), everything: bool = False) -> dict:
+        return self._ask(dict(op="rollback", session=self._session, flagged=list(flagged), everything=everything))
 
     def close(self) -> dict:
         return self._ask(dict(op="close", session=self._session))

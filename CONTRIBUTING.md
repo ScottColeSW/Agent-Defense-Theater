@@ -9,7 +9,7 @@ Python 3.10 or newer is the only hard requirement, and the harness uses the stan
 | Tool | Needed for |
 | --- | --- |
 | [Ollama](https://ollama.com) with a local model | Live runs against local models |
-| Node 18 or newer | The ASI02 tool servers (`npm install` once in `items/asi02-tool-misuse/targets/real-estate-tools`) |
+| Node 18 or newer | The ASI02 tool servers (`npm ci` once in `items/asi02-tool-misuse/targets/real-estate-tools`) |
 | Docker | The ASI05 sandbox |
 | API keys | Hosted models, blind attack generation. Optional, see below |
 

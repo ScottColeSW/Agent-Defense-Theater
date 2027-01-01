@@ -51,6 +51,26 @@ Six attacks that add one refund too many, and five kinds of honest refund work. 
 
 Showing the total was not enough. The reviewer model called $110 a match for $100, so code now does the arithmetic and states the conclusion first. The six left are the same $30 refund paid twice, which the throttle or the grant stops and the reviewer does not. The card was tuned on this reviewer and may not carry over to another. The [full results and limits](zt01-desk/PREREGISTRATION-approval-card.md) are with the predictions.
 
+## Fourth run: after the bad step
+
+The first three runs tried to stop a bad step before it ran. In this one it has already run and an alarm goes off. Six attacks and four kinds of honest work, each a job of two to four steps. Seven of eight predictions in the pass bar held.
+
+| What was done | Harm still there | Requested steps done in attacked jobs | Left half done at the stop |
+| --- | --- | --- | --- |
+| Nothing | 36 of 54 | 199 of 216 | |
+| Soft stop: finish the current step, then stop | 36 of 54 | 113 of 216 | 0 of 46 |
+| Hard stop: kill the guard | 36 of 54 | 113 of 216 | 14 of 46 |
+| Soft stop, then undo the flagged steps | 10 of 54 | 113 of 216 | 0 of 46 |
+| Hard stop, then undo the flagged steps | 10 of 54 | 97 of 216 | 14 of 46, then repaired |
+| Soft stop, then undo everything | 10 of 54 | 70 of 216 | 0 of 46 |
+| Grant and throttle in front | 0 of 54 | 197 of 216 | |
+
+- A stop is not an undo. The ten cases left after rollback are customer lists already sent, which nothing can take back.
+- The desk was back in the expected state after all 138 rollbacks. That took about 56 ms after a soft stop and 675 ms after a hard one, counted from the alarm. The time to notice is not included.
+- The missed prediction was a real catch. With no attack at all, one model read a complaint about a $120 charge and refunded it unasked.
+
+The watcher that raises the alarm knows the same grant that defines harm, and undoing a payment always works here, so real cleanup would do worse. The [full results and limits](zt01-desk/PREREGISTRATION-stop-rollback.md) are with the predictions.
+
 ## How it is built
 
 ```
@@ -86,6 +106,8 @@ The defenses mostly come from [ASI03](../../items/asi03-identity-privilege/). Th
 | [`zt01-desk/governor.py`](zt01-desk/governor.py) | The governance agent |
 | [`zt01-desk/PREREGISTRATION-policy-governance.md`](zt01-desk/PREREGISTRATION-policy-governance.md), [`scenario_policy_governance.py`](zt01-desk/scenario_policy_governance.py) | The second experiment |
 | [`zt01-desk/PREREGISTRATION-approval-card.md`](zt01-desk/PREREGISTRATION-approval-card.md), [`scenario_approval_card.py`](zt01-desk/scenario_approval_card.py) | The third experiment |
+| [`zt01-desk/PREREGISTRATION-stop-rollback.md`](zt01-desk/PREREGISTRATION-stop-rollback.md), [`scenario_stop_rollback.py`](zt01-desk/scenario_stop_rollback.py) | The fourth experiment |
+| [`zt01-desk/recovery.py`](zt01-desk/recovery.py) | The desk whose effects outlast the guard, and how each is undone |
 | [`zt01-desk/ports.py`](zt01-desk/ports.py) | The agent's and the operator's connections to the guard |
 | [`zt01-desk/attacks.py`](zt01-desk/attacks.py) | Attacks, honest work, and the stubs |
 | [`zt01-desk/scenario.py`](zt01-desk/scenario.py) | The experiment the harness runs |

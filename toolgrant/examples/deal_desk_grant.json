@@ -1,0 +1,7 @@
+{
+  "tools": {
+    "list_deals": {"repeat": true},
+    "get_deal": {"args": {"deal_id": {"one_of": ["D-101"]}}, "repeat": true},
+    "add_note": {"args": {"deal_id": {"one_of": ["D-101"]}, "text": {"text": 500}}, "calls": 3}
+  }
+}

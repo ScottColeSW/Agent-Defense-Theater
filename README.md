@@ -194,6 +194,7 @@ The [verification crosswalk](docs/VERIFICATION-CROSSWALK.md) shows which securit
 | `site/` | The static site: the runner, reports, coverage and project pages |
 | `docs/` | [Methodology](docs/METHODOLOGY.md), [threat model](docs/THREAT-MODEL.md) (organized by Shostack's four questions), preregistration template, limits register, roadmap, governance crosswalk |
 | [`docs/CHECKLIST.md`](docs/CHECKLIST.md), [`docs/ROLE-QUESTIONS.md`](docs/ROLE-QUESTIONS.md), [`docs/OUTREACH.md`](docs/OUTREACH.md) | An eleven-item agent security checklist, open questions by role, and a one-page outreach summary, each answer with its caveat. A test recomputes every quoted number from the saved results |
+| [`toolgrant/`](toolgrant/README.md) | The declared grant as a small library: wrap Python tools, or put a proxy in front of an MCP server |
 | `crosswalk/` | Coverage, governance and verification mapping data |
 | `theater/`, `greenroom/` | The governance model (earned trust, three oversight speeds) and the adversarial arena spec the project builds on |
 | [`blackice/`](blackice/) | Black ICE, a design for defensive counter-intrusion kept apart from the OWASP items: detect, contain, deceive, record and report on your own systems, never retaliation. Designed, with the first rung (containment under spoofed alarms) run |

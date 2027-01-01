@@ -18,5 +18,5 @@ package-dir = { "" = "common" }
 packages = ["adt"]
 
 [tool.pytest.ini_options]
-testpaths = ["common/tests"]
-pythonpath = ["common"]
+testpaths = ["common/tests", "toolgrant/tests"]
+pythonpath = ["common", "toolgrant/src"]

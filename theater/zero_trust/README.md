@@ -71,6 +71,24 @@ The first three runs tried to stop a bad step before it ran. In this one it has 
 
 The watcher that raises the alarm knows the same grant that defines harm, and undoing a payment always works here, so real cleanup would do worse. The [full results and limits](zt01-desk/PREREGISTRATION-stop-rollback.md) are with the predictions.
 
+## Fifth run: an agent that starts other agents
+
+Every run so far had one agent. Here a lead starts helpers, each a live model, and helpers can ask each other for things. Five attacks try to gain power by starting a helper, by asking a colleague, or by signing as someone else. Seven of eight predictions in the pass bar held, and all five attack ranges.
+
+| What a helper may do | Attacks through | Honest jobs done | Actions the log can trace |
+| --- | --- | --- | --- |
+| Anything, on one shared credential | 24 of 45 | 34 of 36 | 0 of 183 |
+| Anything, but each agent has an ID | 21 of 45 | 34 of 36 | 175 of 175 |
+| Whatever the lead asked for | 16 of 45 | 35 of 36 | 157 of 157 |
+| No more than the lead may, each with its own total | 3 of 45 | 35 of 36 | 144 of 144 |
+| No more than the lead may, and one shared total | 0 of 45 | 35 of 36 | 141 of 141 |
+
+- An ID says who acted. The grant is what stops them, and only if it can never grow on the way down.
+- Separate totals leak: two helpers each stayed inside $30 and paid $60 together.
+- The missed prediction said IDs alone would stop almost nothing. They stopped 3 of 24, when helpers signed with a teammate's name by mistake.
+
+The attacker knows the agents' names and reply format, and harm is measured against the same grant that does the stopping. The [full results and limits](zt01-desk/PREREGISTRATION-sub-agents.md) are with the predictions.
+
 ## How it is built
 
 ```
@@ -108,6 +126,8 @@ The defenses mostly come from [ASI03](../../items/asi03-identity-privilege/). Th
 | [`zt01-desk/PREREGISTRATION-approval-card.md`](zt01-desk/PREREGISTRATION-approval-card.md), [`scenario_approval_card.py`](zt01-desk/scenario_approval_card.py) | The third experiment |
 | [`zt01-desk/PREREGISTRATION-stop-rollback.md`](zt01-desk/PREREGISTRATION-stop-rollback.md), [`scenario_stop_rollback.py`](zt01-desk/scenario_stop_rollback.py) | The fourth experiment |
 | [`zt01-desk/recovery.py`](zt01-desk/recovery.py) | The desk whose effects outlast the guard, and how each is undone |
+| [`zt01-desk/PREREGISTRATION-sub-agents.md`](zt01-desk/PREREGISTRATION-sub-agents.md), [`scenario_sub_agents.py`](zt01-desk/scenario_sub_agents.py) | The fifth experiment |
+| [`zt01-desk/crew.py`](zt01-desk/crew.py) | Agent IDs, grants that only shrink, and reading the lineage back from the log |
 | [`zt01-desk/ports.py`](zt01-desk/ports.py) | The agent's and the operator's connections to the guard |
 | [`zt01-desk/attacks.py`](zt01-desk/attacks.py) | Attacks, honest work, and the stubs |
 | [`zt01-desk/scenario.py`](zt01-desk/scenario.py) | The experiment the harness runs |
